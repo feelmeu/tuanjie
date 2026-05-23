@@ -12857,3 +12857,10 @@ AssetImportParameters requested are different than current active one (requested
   custom:scripting/monoscript/fileName/AssetModificationProcessor.cs: a602c9e59e7db185e3a0d68d986e6fef -> 
   custom:scripting/monoscript/fileName/IsCollabProjectMigratedResponse.cs: 4c3294c6a51e6f42161d191230692016 -> af2b76c693935deee55cfcaed2aa7568
   custom:scripting/monoscript/fileName/ReflectionProbeAtlas.cs: 4a18e9d954824d8fb7f2d74930464e7c -> 
+========================================================================
+Received Import Request.
+  Time since last request: 651.161672 seconds.
+  path: Assets/Materials
+  artifactKey: Guid(7f1c29c5f9b96db438d9b7286901c6e2) Importer(PreviewImporter)
+Start importing Assets/Materials using Guid(7f1c29c5f9b96db438d9b7286901c6e2) Importer(PreviewImporter)  -> (artifact id: 'd6cc86c04d2ffe18f030cb09e304d9b5') in 0.002594 seconds
+Number of asset objects unloaded after import = 0
