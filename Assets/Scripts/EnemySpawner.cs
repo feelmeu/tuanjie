@@ -1,3 +1,4 @@
+
 using UnityEngine;
 
 public class EnemySpawner : MonoBehaviour
@@ -6,6 +7,10 @@ public class EnemySpawner : MonoBehaviour
     [SerializeField] float spawnInterval = 2f;
     [SerializeField] float arenaHalfSize = 15f;
     [SerializeField] float spawnOffset = 2f;
+
+    [Header("Camera Visibility")]
+    [SerializeField] int maxSpawnAttempts = 100;
+    [SerializeField] Vector3 enemyBoundsSize = new Vector3(1f, 1f, 1f);
 
     float _spawnTimer;
 
@@ -26,6 +31,22 @@ public class EnemySpawner : MonoBehaviour
     {
         Vector3 spawnPos = GetRandomEdgePosition();
         spawnPos.y = 0.5f;
+
+        Camera cam = Camera.main;
+        if (cam != null)
+        {
+            Plane[] planes = GeometryUtility.CalculateFrustumPlanes(cam);
+            Bounds testBounds = new Bounds(spawnPos, enemyBoundsSize);
+
+            int attempts = 0;
+            while (GeometryUtility.TestPlanesAABB(planes, testBounds) && attempts < maxSpawnAttempts)
+            {
+                spawnPos = GetRandomEdgePosition();
+                spawnPos.y = 0.5f;
+                testBounds.center = spawnPos;
+                attempts++;
+            }
+        }
 
         Enemy enemy = PoolManager.Instance.EnemyPool.Get();
         enemy.transform.position = spawnPos;
