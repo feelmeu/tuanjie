@@ -16,6 +16,7 @@ public class Projectile : MonoBehaviour
     Vector3 _direction;
     float _lifetime;
     int _damage;
+    int _chainCount;
     bool _active;
 
     void Awake()
@@ -34,12 +35,13 @@ public class Projectile : MonoBehaviour
         _active = true;
         _speed = speed;
         _lifetime = 0f;
+        _chainCount = 0;
 
         if (_direction.sqrMagnitude > 0.001f)
             transform.rotation = Quaternion.LookRotation(_direction);
     }
 
-    public void Initialize(SkillData data, Vector3 direction)
+    public void Initialize(SkillData data, Vector3 direction, int chainCount = -1)
     {
         _skillData = data;
         _direction = direction.normalized;
@@ -48,6 +50,7 @@ public class Projectile : MonoBehaviour
         _lifetime = data.lifetime;
         _damage = data.damage;
         _active = true;
+        _chainCount = (chainCount >= 0) ? chainCount : data.chainCount;
 
         Renderer rend = GetComponent<Renderer>();
         if (rend != null)
@@ -97,8 +100,11 @@ public class Projectile : MonoBehaviour
                     if (_skillData.slowAmount > 0)
                         enemy.ApplySlow(_skillData.slowAmount, _skillData.slowDuration);
 
-                    if (_skillData.chainCount > 0)
+                    if (_chainCount > 0)
+                    {
+                        _chainCount--;
                         ChainToNextEnemy(enemy.transform.position);
+                    }
                 }
             }
 
@@ -148,7 +154,7 @@ public class Projectile : MonoBehaviour
 
             Projectile chainProjectile = PoolManager.Instance.ProjectilePool.Get();
             chainProjectile.transform.position = fromPosition + chainDir * 0.5f;
-            chainProjectile.Initialize(_skillData, chainDir);
+            chainProjectile.Initialize(_skillData, chainDir, _chainCount);
         }
     }
 

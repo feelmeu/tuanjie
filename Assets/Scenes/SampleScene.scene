@@ -2558,6 +2558,7 @@ GameObject:
   - component: {fileID: 1543729496}
   - component: {fileID: 1543729502}
   - component: {fileID: 1543729503}
+  - component: {fileID: 1543729504}
   m_Layer: 0
   m_HasEditorInfo: 1
   m_Name: Player
@@ -2579,7 +2580,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   activeSkills:
-  - {fileID: 1543729503}
+  - {fileID: 1543729504}
   searchRadius: 30
 --- !u!114 &1543729497
 MonoBehaviour:
@@ -2720,6 +2721,19 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   skillData: {fileID: 11400000, guid: 1f158ed272f86c447ac87d0838a765d5, type: 2}
+--- !u!114 &1543729504
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1543729495}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 70bfb2518ce75d949b27b22b1d4a5e86, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  skillData: {fileID: 11400000, guid: bfda16593b4f2234abe5497235706480, type: 2}
 --- !u!1 &1608139998
 GameObject:
   m_ObjectHideFlags: 0
