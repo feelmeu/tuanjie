@@ -42,6 +42,16 @@ public class AutoAttack : MonoBehaviour
 
     Enemy FindNearestEnemy()
     {
+        Camera cam = Camera.main;
+        Plane[] planes = null;
+        bool hasPlanes = false;
+
+        if (cam != null)
+        {
+            planes = GeometryUtility.CalculateFrustumPlanes(cam);
+            hasPlanes = true;
+        }
+
         Enemy[] enemies = FindObjectsOfType<Enemy>();
         Enemy nearest = null;
         float nearestSqrDist = searchRadius * searchRadius;
@@ -51,6 +61,16 @@ public class AutoAttack : MonoBehaviour
         {
             if (enemy == null || !enemy.gameObject.activeInHierarchy)
                 continue;
+
+            Collider col = enemy.GetComponent<Collider>();
+            if (col == null)
+                continue;
+
+            if (hasPlanes)
+            {
+                if (!GeometryUtility.TestPlanesAABB(planes, col.bounds))
+                    continue;
+            }
 
             Vector3 delta = enemy.transform.position - origin;
             delta.y = 0f;
