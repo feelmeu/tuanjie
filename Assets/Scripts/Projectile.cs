@@ -1,3 +1,4 @@
+
 using UnityEngine;
 
 [RequireComponent(typeof(SphereCollider))]
@@ -10,9 +11,12 @@ public class Projectile : MonoBehaviour
     [Header("Collision")]
     [SerializeField] LayerMask obstacleLayerMask;
 
+    SkillData _skillData;
+    float _speed;
     Vector3 _direction;
-    Vector3 _spawnPosition;
+    float _lifetime;
     int _damage;
+    Vector3 _spawnPosition;
     bool _active;
 
     void Awake()
@@ -30,6 +34,26 @@ public class Projectile : MonoBehaviour
         _spawnPosition = position;
         _damage = damage;
         _active = true;
+        _speed = speed;
+
+        if (_direction.sqrMagnitude > 0.001f)
+            transform.rotation = Quaternion.LookRotation(_direction);
+    }
+
+    public void Initialize(SkillData data, Vector3 direction)
+    {
+        _skillData = data;
+        _direction = direction.normalized;
+        _direction.y = 0f;
+        _speed = data.projectileSpeed;
+        _lifetime = data.lifetime;
+        _damage = data.damage;
+        _spawnPosition = transform.position;
+        _active = true;
+
+        Renderer rend = GetComponent<Renderer>();
+        if (rend != null)
+            rend.material.color = data.projectileColor;
 
         if (_direction.sqrMagnitude > 0.001f)
             transform.rotation = Quaternion.LookRotation(_direction);
@@ -40,12 +64,23 @@ public class Projectile : MonoBehaviour
         if (!_active)
             return;
 
-        transform.position += _direction * speed * Time.deltaTime;
+        float currentSpeed = (_speed > 0f) ? _speed : speed;
+        transform.position += _direction * currentSpeed * Time.deltaTime;
 
-        Vector3 delta = transform.position - _spawnPosition;
-        delta.y = 0f;
-        if (delta.sqrMagnitude >= maxDistance * maxDistance)
-            ReturnToPool();
+        if (_lifetime > 0f)
+        {
+            Vector3 delta = transform.position - _spawnPosition;
+            delta.y = 0f;
+            if (delta.sqrMagnitude >= _lifetime * _lifetime)
+                ReturnToPool();
+        }
+        else
+        {
+            Vector3 delta = transform.position - _spawnPosition;
+            delta.y = 0f;
+            if (delta.sqrMagnitude >= maxDistance * maxDistance)
+                ReturnToPool();
+        }
     }
 
     void OnTriggerEnter(Collider other)
@@ -57,13 +92,24 @@ public class Projectile : MonoBehaviour
         {
             Enemy enemy = other.GetComponent<Enemy>();
             if (enemy != null)
-                enemy.TakeDamage(_damage);
+            {
+                int damageToApply = (_damage > 0) ? _damage : 1;
+                enemy.TakeDamage(damageToApply);
+
+                if (_skillData != null)
+                {
+                    if (_skillData.slowAmount > 0)
+                        enemy.ApplySlow(_skillData.slowAmount, _skillData.slowDuration);
+
+                    if (_skillData.chainCount > 0)
+                        ChainToNextEnemy(enemy.transform.position);
+                }
+            }
 
             ReturnToPool();
             return;
         }
 
-        // 如果碰到障碍物层，回收子弹（不造成伤害）
         if ((obstacleLayerMask.value & (1 << other.gameObject.layer)) != 0)
         {
             ReturnToPool();
@@ -72,6 +118,45 @@ public class Projectile : MonoBehaviour
 
         if (other.CompareTag("Boundary"))
             ReturnToPool();
+    }
+
+    void ChainToNextEnemy(Vector3 fromPosition)
+    {
+        if (PoolManager.Instance == null)
+            return;
+
+        Enemy[] enemies = FindObjectsOfType<Enemy>();
+        Enemy nearest = null;
+        float nearestSqrDist = float.MaxValue;
+        Vector3 origin = fromPosition;
+
+        foreach (Enemy enemy in enemies)
+        {
+            if (enemy == null || !enemy.gameObject.activeInHierarchy)
+                continue;
+
+            Vector3 delta = enemy.transform.position - origin;
+            delta.y = 0f;
+            float sqrDist = delta.sqrMagnitude;
+
+            if (sqrDist < nearestSqrDist && sqrDist > 0.01f)
+            {
+                nearestSqrDist = sqrDist;
+                nearest = enemy;
+            }
+        }
+
+        if (nearest != null)
+        {
+            Vector3 chainDir = nearest.transform.position - fromPosition;
+            chainDir.y = 0f;
+            if (chainDir.sqrMagnitude > 0.001f)
+                chainDir.Normalize();
+
+            Projectile chainProjectile = PoolManager.Instance.ProjectilePool.Get();
+            chainProjectile.transform.position = fromPosition + chainDir * 0.5f;
+            chainProjectile.Initialize(_skillData, chainDir);
+        }
     }
 
     void ReturnToPool()

@@ -1,3 +1,4 @@
+
 using System.Collections;
 using UnityEngine;
 
@@ -24,9 +25,11 @@ public class Enemy : MonoBehaviour
     int _currentHealth;
     bool _isActive;
 
-    // ÈÆÐÐ¹ßÐÔ×Ö¶Î
-    private Vector3 _steerDirection;
-    [SerializeField] private float _steerTimer;
+    float _slowTimer;
+    float _slowPercent;
+    float _originalSpeed;
+    Vector3 _steerDirection;
+    float _steerTimer;
 
     static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
 
@@ -38,12 +41,17 @@ public class Enemy : MonoBehaviour
             _materialInstance = _renderer.material;
             _originalColor = GetMaterialColor();
         }
+        _originalSpeed = moveSpeed;
+
+        // ä¸´æ—¶æµ‹è¯•ï¼šè®©æ•Œäººå‡é€Ÿ50%ï¼ŒæŒç»­99ç§’
+        //ApplySlow(0.9f, 99f);
     }
 
     void OnEnable()
     {
         _currentHealth = maxHealth;
         _isActive = true;
+        moveSpeed = _originalSpeed;
 
         GameObject playerObj = GameObject.FindGameObjectWithTag("Player");
         _player = playerObj != null ? playerObj.transform : null;
@@ -54,7 +62,16 @@ public class Enemy : MonoBehaviour
         if (!_isActive || _player == null)
             return;
 
-        // »ù´¡·½Ïò£º³¯ÏòÍæ¼Ò
+        if (_slowTimer > 0)
+        {
+            _slowTimer -= Time.deltaTime;
+            moveSpeed = _originalSpeed * (1f - _slowPercent);
+        }
+        else
+        {
+            moveSpeed = _originalSpeed;
+        }
+
         Vector3 dirToPlayer = (_player.position - transform.position);
         dirToPlayer.y = 0f;
 
@@ -63,7 +80,6 @@ public class Enemy : MonoBehaviour
 
         dirToPlayer.Normalize();
 
-        // ÕÏ°­ÎïÈÆÐÐ£¨´ø¹ßÐÔ£©
         if (Physics.CheckSphere(transform.position + Vector3.up * 0.5f, obstacleCheckRadius, obstacleLayerMask))
         {
             if (_steerTimer <= 0f)
@@ -106,25 +122,21 @@ public class Enemy : MonoBehaviour
             _steerDirection = Vector3.zero;
         }
 
-        // Ó¦ÓÃÒÆ¶¯£¨±£³ÖÔ­ÓÐµÄÒÆ¶¯·½Ê½£©
         transform.position += dirToPlayer * moveSpeed * Time.deltaTime;
         transform.rotation = Quaternion.LookRotation(dirToPlayer);
     }
 
     void SteerAroundObstacles(ref Vector3 directionToPlayer)
     {
-        // ËùÓÐ¼ÆËã½öÔÚ XZ Æ½Ãæ
         directionToPlayer.y = 0f;
         if (directionToPlayer.sqrMagnitude < 0.0001f)
             return;
 
         Vector3 checkCenter = transform.position + Vector3.up * 0.5f;
 
-        // Èôµ±Ç°Î»ÖÃÃ»ÓÐÕÏ°­£¬±£³ÖÖ±ÐÐ
         if (!Physics.CheckSphere(checkCenter, obstacleCheckRadius, obstacleLayerMask))
             return;
 
-        // ²àÏò·½Ïò£¨XZ Æ½Ãæ£©
         Vector3 leftDir = -transform.right;
         Vector3 rightDir = transform.right;
         leftDir.y = 0f;
@@ -132,12 +144,10 @@ public class Enemy : MonoBehaviour
         leftDir.Normalize();
         rightDir.Normalize();
 
-        // ÔÚÁ½²àÉÔÔ¶Ò»µãµÄÎ»ÖÃ¼ì²â¿ÕÏ¶
         float sideCheckDistance = obstacleCheckRadius * 1.5f;
         Vector3 leftCheckCenter = checkCenter + leftDir * sideCheckDistance;
         Vector3 rightCheckCenter = checkCenter + rightDir * sideCheckDistance;
 
-        // Ê¹ÓÃ OverlapSphere ÒÔÍ³¼Æ²àÏòµÄÖØµþÇé¿ö£¨²ãÑÚÂëÏÞÖÆ£©
         Collider[] leftHits = Physics.OverlapSphere(leftCheckCenter, obstacleCheckRadius, obstacleLayerMask);
         Collider[] rightHits = Physics.OverlapSphere(rightCheckCenter, obstacleCheckRadius, obstacleLayerMask);
 
@@ -156,7 +166,6 @@ public class Enemy : MonoBehaviour
         }
         else if (leftClear && rightClear)
         {
-            // Á½²à¶¼ÇåÏÐ£¬Ñ¡ÔñÖØµþ×îÉÙµÄÒ»²à£¨Êµ¼Ê¶¼Îª 0 Ê±Ëæ»ú£©
             if (leftHits.Length == rightHits.Length)
             {
                 chosenSide = (Random.value < 0.5f) ? leftDir : rightDir;
@@ -168,20 +177,24 @@ public class Enemy : MonoBehaviour
         }
         else
         {
-            // Á½²à¶¼±»Õ¼¾Ý£º³¢ÊÔÑ¡ÔñÖØµþ½ÏÉÙµÄÒ»²à£¨¼´½ÏÐ¡µÄÖØµþÊýÁ¿£©
             chosenSide = (leftHits.Length <= rightHits.Length) ? leftDir : rightDir;
         }
 
         if (chosenSide == Vector3.zero)
             return;
 
-        // µ÷ÕûÒÆ¶¯·½ÏòÎª²àÏò + Ô­·½ÏòµÄÒ»°ë£¬ÊµÏÖÈÆÐÐ£¨XZ Ãæ£©
         Vector3 adjusted = chosenSide + directionToPlayer * 0.5f;
         adjusted.y = 0f;
         if (adjusted.sqrMagnitude < 0.0001f)
             return;
 
         directionToPlayer = adjusted.normalized;
+    }
+
+    public void ApplySlow(float percent, float duration)
+    {
+        _slowPercent = percent;
+        _slowTimer = duration;
     }
 
     public void TakeDamage(int amount)
@@ -228,6 +241,8 @@ public class Enemy : MonoBehaviour
     void ReturnToPool()
     {
         _isActive = false;
+        _slowTimer = 0f;
+        _slowPercent = 0f;
         StopAllCoroutines();
         SetMaterialColor(_originalColor);
 
