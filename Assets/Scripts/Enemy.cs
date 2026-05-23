@@ -57,60 +57,86 @@ public class Enemy : MonoBehaviour
             return;
 
         direction.Normalize();
+
+        // 在移动逻辑之前（已计算朝向玩家方向），尝试侧向绕行障碍
+        SteerAroundObstacles(ref direction);
+
+        // 使用（可能已调整的）方向移动与朝向
         transform.position += direction * moveSpeed * Time.deltaTime;
         transform.rotation = Quaternion.LookRotation(direction);
-
-        // 在移动（及任何分离逻辑之后）执行障碍物回避
-        AvoidObstacles();
     }
 
-    void AvoidObstacles()
+    void SteerAroundObstacles(ref Vector3 directionToPlayer)
     {
-        // 保持原始 Y 值
-        float originalY = transform.position.y;
+        // 所有计算仅在 XZ 平面
+        directionToPlayer.y = 0f;
+        if (directionToPlayer.sqrMagnitude < 0.0001f)
+            return;
+
         Vector3 checkCenter = transform.position + Vector3.up * 0.5f;
 
-        // 如果当前位置没有与障碍物重叠，则无需处理
+        // 若当前位置没有障碍，保持直行
         if (!Physics.CheckSphere(checkCenter, obstacleCheckRadius, obstacleLayerMask))
             return;
 
-        // 尝试沿敌人面向方向的反方向回退（即向玩家相反方向）
-        Vector3 awayDir = -transform.forward;
-        awayDir.y = 0f;
+        // 侧向方向（XZ 平面）
+        Vector3 leftDir = -transform.right;
+        Vector3 rightDir = transform.right;
+        leftDir.y = 0f;
+        rightDir.y = 0f;
+        leftDir.Normalize();
+        rightDir.Normalize();
 
-        // 如果 forward 不可用（零向量），回退为基于玩家位置的方向
-        if (awayDir.sqrMagnitude < 0.0001f)
+        // 在两侧稍远一点的位置检测空隙
+        float sideCheckDistance = obstacleCheckRadius * 1.5f;
+        Vector3 leftCheckCenter = checkCenter + leftDir * sideCheckDistance;
+        Vector3 rightCheckCenter = checkCenter + rightDir * sideCheckDistance;
+
+        // 使用 OverlapSphere 以统计侧向的重叠情况（层掩码限制）
+        Collider[] leftHits = Physics.OverlapSphere(leftCheckCenter, obstacleCheckRadius, obstacleLayerMask);
+        Collider[] rightHits = Physics.OverlapSphere(rightCheckCenter, obstacleCheckRadius, obstacleLayerMask);
+
+        bool leftClear = leftHits.Length == 0;
+        bool rightClear = rightHits.Length == 0;
+
+        Vector3 chosenSide = Vector3.zero;
+
+        if (leftClear && !rightClear)
         {
-            if (_player != null)
+            chosenSide = leftDir;
+        }
+        else if (rightClear && !leftClear)
+        {
+            chosenSide = rightDir;
+        }
+        else if (leftClear && rightClear)
+        {
+            // 两侧都清闲，选择重叠最少的一侧（实际都为 0 时随机）
+            if (leftHits.Length == rightHits.Length)
             {
-                awayDir = (transform.position - _player.position);
-                awayDir.y = 0f;
-                if (awayDir.sqrMagnitude < 0.0001f)
-                    return;
+                chosenSide = (Random.value < 0.5f) ? leftDir : rightDir;
             }
             else
             {
-                return;
+                chosenSide = (leftHits.Length < rightHits.Length) ? leftDir : rightDir;
             }
         }
-        awayDir.Normalize();
-
-        const float baseStep = 0.3f;
-        // 最多尝试 3 次：0.3f, 0.6f, 0.9f
-        for (int attempt = 1; attempt <= 3; attempt++)
+        else
         {
-            float dist = baseStep * attempt;
-            Vector3 candidate = transform.position + awayDir * dist;
-            candidate.y = originalY;
-
-            Vector3 candidateCenter = candidate + Vector3.up * 0.5f;
-            if (!Physics.CheckSphere(candidateCenter, obstacleCheckRadius, obstacleLayerMask))
-            {
-                transform.position = candidate;
-                return;
-            }
+            // 两侧都被占据：尝试选择重叠较少的一侧（即较小的重叠数量）
+            chosenSide = (leftHits.Length <= rightHits.Length) ? leftDir : rightDir;
         }
-        // 若三次都仍然重叠，则保持当前位置（不修改其他逻辑）
+
+        if (chosenSide == Vector3.zero)
+            return;
+
+        // 调整移动方向为侧向 + 原方向的一半，实现绕行（XZ 面）
+        Vector3 adjusted = chosenSide + directionToPlayer * 0.5f;
+        adjusted.y = 0f;
+        if (adjusted.sqrMagnitude < 0.0001f)
+            return;
+
+        directionToPlayer = adjusted.normalized;
     }
 
     public void TakeDamage(int amount)

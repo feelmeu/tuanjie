@@ -7,6 +7,9 @@ public class Projectile : MonoBehaviour
     [SerializeField] float speed = 8f;
     [SerializeField] float maxDistance = 20f;
 
+    [Header("Collision")]
+    [SerializeField] LayerMask obstacleLayerMask;
+
     Vector3 _direction;
     Vector3 _spawnPosition;
     int _damage;
@@ -56,6 +59,13 @@ public class Projectile : MonoBehaviour
             if (enemy != null)
                 enemy.TakeDamage(_damage);
 
+            ReturnToPool();
+            return;
+        }
+
+        // 如果碰到障碍物层，回收子弹（不造成伤害）
+        if ((obstacleLayerMask.value & (1 << other.gameObject.layer)) != 0)
+        {
             ReturnToPool();
             return;
         }

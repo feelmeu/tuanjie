@@ -1698,6 +1698,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   speed: 8
   maxDistance: 20
+  obstacleLayerMask:
+    serializedVersion: 2
+    m_Bits: 128
 --- !u!54 &990265260
 Rigidbody:
   m_ObjectHideFlags: 0
