@@ -12,8 +12,14 @@ public class PlayerController : MonoBehaviour
     [Header("Health")]
     [SerializeField] int maxHealth = 10;
 
+    [Header("Obstacle Avoidance")]
+    [SerializeField] float obstacleCheckRadius = 0.3f;
+    [SerializeField] LayerMask obstacleLayerMask;
+
     CharacterController _controller;
     int _currentHealth;
+
+    Vector3 _previousPosition;
 
     public int CurrentHealth => _currentHealth;
     public int MaxHealth => maxHealth;
@@ -33,8 +39,21 @@ public class PlayerController : MonoBehaviour
 
     void Update()
     {
+        // 记录移动前位置（上一帧或移动前的位置）
+        _previousPosition = transform.position;
+
         HandleMovement();
         HandleRotation();
+
+        // 边界限制 (场地 90x90，半场 45)
+        float halfBoundary = 45f;
+        Vector3 clampedPosition = transform.position;
+        clampedPosition.x = Mathf.Clamp(clampedPosition.x, -halfBoundary, halfBoundary);
+        clampedPosition.z = Mathf.Clamp(clampedPosition.z, -halfBoundary, halfBoundary);
+        transform.position = clampedPosition;
+
+        // 在移动与边界钳制之后执行障碍物回避
+        AvoidObstacles();
     }
 
     protected virtual Vector3 ReadMoveInput()
@@ -72,6 +91,40 @@ public class PlayerController : MonoBehaviour
             transform.rotation,
             targetRotation,
             rotationSpeed * Time.deltaTime);
+    }
+
+    void AvoidObstacles()
+    {
+        // 保持原始 Y 值
+        float originalY = transform.position.y;
+        Vector3 checkCenter = transform.position + Vector3.up * 0.5f;
+
+        // 初次检测：如果当前位置没有与障碍物重叠，则无需回退
+        if (!Physics.CheckSphere(checkCenter, obstacleCheckRadius, obstacleLayerMask))
+            return;
+
+        // 若重叠，则逐步回退到移动前位置，直至不重叠或超过最大尝试次数
+        const int maxAttempts = 5;
+
+        // 使用插值从当前位置逐步回退到 _previousPosition
+        for (int attempt = 1; attempt <= maxAttempts; attempt++)
+        {
+            float t = (float)attempt / (float)maxAttempts;
+            Vector3 candidate = Vector3.Lerp(transform.position, _previousPosition, t);
+            candidate.y = originalY;
+
+            Vector3 candidateCenter = candidate + Vector3.up * 0.5f;
+            if (!Physics.CheckSphere(candidateCenter, obstacleCheckRadius, obstacleLayerMask))
+            {
+                transform.position = candidate;
+                return;
+            }
+        }
+
+        // 达到最大尝试次数后，回退到移动前位置（作为最终回退）
+        Vector3 finalPos = _previousPosition;
+        finalPos.y = originalY;
+        transform.position = finalPos;
     }
 
     Enemy FindNearestEnemy()
