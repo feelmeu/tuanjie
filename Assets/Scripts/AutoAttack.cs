@@ -11,8 +11,12 @@ public class AutoAttack : MonoBehaviour
     [SerializeField] float searchRadius = 30f;
     [SerializeField] float attackRange = 15f;
 
+    public Enemy CurrentTarget { get; private set; }
+
     void Update()
     {
+        CurrentTarget = FindNearestEnemy();
+
         foreach (Skill skill in activeSkills)
         {
             if (skill == null)
@@ -23,7 +27,7 @@ public class AutoAttack : MonoBehaviour
             if (!skill.IsReady())
                 continue;
 
-            Enemy target = FindNearestEnemy();
+            Enemy target = CurrentTarget;
             if (target == null)
                 continue;
 
