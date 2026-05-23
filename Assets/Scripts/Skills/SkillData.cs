@@ -29,4 +29,5 @@ public class SkillData : ScriptableObject
     public float slowAmount;
     public float slowDuration;
     public int chainCount;
+    public float chainRange = 10f;
 }

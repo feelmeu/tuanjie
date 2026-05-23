@@ -121,9 +121,10 @@ public class Projectile : MonoBehaviour
 
     void ChainToNextEnemy(Vector3 fromPosition)
     {
-        if (PoolManager.Instance == null)
+        if (PoolManager.Instance == null || _skillData == null)
             return;
 
+        float chainRangeSqr = _skillData.chainRange * _skillData.chainRange;
         Enemy[] enemies = FindObjectsOfType<Enemy>();
         Enemy nearest = null;
         float nearestSqrDist = float.MaxValue;
@@ -138,7 +139,7 @@ public class Projectile : MonoBehaviour
             delta.y = 0f;
             float sqrDist = delta.sqrMagnitude;
 
-            if (sqrDist < nearestSqrDist && sqrDist > 0.01f)
+            if (sqrDist > 0.01f && sqrDist < chainRangeSqr && sqrDist < nearestSqrDist)
             {
                 nearestSqrDist = sqrDist;
                 nearest = enemy;
