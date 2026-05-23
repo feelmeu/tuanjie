@@ -1,26 +1,43 @@
+
 using UnityEngine;
+using System.Collections.Generic;
 
 public class AutoAttack : MonoBehaviour
 {
-    [Header("Attack")]
-    [SerializeField] float cooldown = 0.8f;
-    [SerializeField] float searchRadius = 30f;
-    [SerializeField] int damage = 1;
+    [Header("Skills")]
+    public List<Skill> activeSkills = new List<Skill>();
 
-    float _cooldownTimer;
+    [Header("Search")]
+    [SerializeField] float searchRadius = 30f;
 
     void Update()
     {
-        _cooldownTimer -= Time.deltaTime;
-        if (_cooldownTimer > 0f)
-            return;
+        foreach (Skill skill in activeSkills)
+        {
+            if (skill == null)
+                continue;
 
-        Enemy target = FindNearestEnemy();
-        if (target == null)
-            return;
+            skill.UpdateCooldown();
 
-        FireAt(target);
-        _cooldownTimer = cooldown;
+            if (!skill.IsReady())
+                continue;
+
+            Enemy target = FindNearestEnemy();
+            if (target == null)
+                continue;
+
+            Vector3 spawnPosition = transform.position + transform.forward * 0.5f;
+            spawnPosition.y = 0.5f;
+            Vector3 direction = target.transform.position - spawnPosition;
+            direction.y = 0f;
+
+            if (direction.sqrMagnitude < 0.001f)
+                direction = transform.forward;
+
+            direction.Normalize();
+
+            skill.Execute(spawnPosition, direction);
+        }
     }
 
     Enemy FindNearestEnemy()
@@ -47,25 +64,5 @@ public class AutoAttack : MonoBehaviour
         }
 
         return nearest;
-    }
-
-    void FireAt(Enemy target)
-    {
-        if (PoolManager.Instance == null)
-            return;
-
-        Vector3 direction = target.transform.position - transform.position;
-        direction.y = 0f;
-
-        if (direction.sqrMagnitude < 0.001f)
-            direction = transform.forward;
-
-        direction.Normalize();
-
-        Vector3 spawnPos = transform.position + direction * 0.8f;
-        spawnPos.y = 1f;
-
-        Projectile projectile = PoolManager.Instance.ProjectilePool.Get();
-        projectile.Launch(spawnPos, direction, damage);
     }
 }

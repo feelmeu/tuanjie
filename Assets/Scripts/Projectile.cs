@@ -6,17 +6,16 @@ public class Projectile : MonoBehaviour
 {
     [Header("Movement")]
     [SerializeField] float speed = 8f;
-    [SerializeField] float maxDistance = 20f;
 
     [Header("Collision")]
     [SerializeField] LayerMask obstacleLayerMask;
+    public LayerMask boundaryLayerMask;
 
     SkillData _skillData;
     float _speed;
     Vector3 _direction;
     float _lifetime;
     int _damage;
-    Vector3 _spawnPosition;
     bool _active;
 
     void Awake()
@@ -31,10 +30,10 @@ public class Projectile : MonoBehaviour
         transform.position = position;
         _direction = direction.normalized;
         _direction.y = 0f;
-        _spawnPosition = position;
         _damage = damage;
         _active = true;
         _speed = speed;
+        _lifetime = 0f;
 
         if (_direction.sqrMagnitude > 0.001f)
             transform.rotation = Quaternion.LookRotation(_direction);
@@ -48,7 +47,6 @@ public class Projectile : MonoBehaviour
         _speed = data.projectileSpeed;
         _lifetime = data.lifetime;
         _damage = data.damage;
-        _spawnPosition = transform.position;
         _active = true;
 
         Renderer rend = GetComponent<Renderer>();
@@ -69,16 +67,8 @@ public class Projectile : MonoBehaviour
 
         if (_lifetime > 0f)
         {
-            Vector3 delta = transform.position - _spawnPosition;
-            delta.y = 0f;
-            if (delta.sqrMagnitude >= _lifetime * _lifetime)
-                ReturnToPool();
-        }
-        else
-        {
-            Vector3 delta = transform.position - _spawnPosition;
-            delta.y = 0f;
-            if (delta.sqrMagnitude >= maxDistance * maxDistance)
+            _lifetime -= Time.deltaTime;
+            if (_lifetime <= 0f)
                 ReturnToPool();
         }
     }
@@ -87,6 +77,12 @@ public class Projectile : MonoBehaviour
     {
         if (!_active)
             return;
+
+        if (((1 << other.gameObject.layer) & boundaryLayerMask) != 0)
+        {
+            ReturnToPool();
+            return;
+        }
 
         if (other.CompareTag("Enemy"))
         {
@@ -115,9 +111,6 @@ public class Projectile : MonoBehaviour
             ReturnToPool();
             return;
         }
-
-        if (other.CompareTag("Boundary"))
-            ReturnToPool();
     }
 
     void ChainToNextEnemy(Vector3 fromPosition)
