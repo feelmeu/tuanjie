@@ -24,6 +24,10 @@ public class Enemy : MonoBehaviour
     int _currentHealth;
     bool _isActive;
 
+    // 绕行惯性字段
+    private Vector3 _steerDirection;
+    [SerializeField] private float _steerTimer;
+
     static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
 
     void Awake()
@@ -50,20 +54,61 @@ public class Enemy : MonoBehaviour
         if (!_isActive || _player == null)
             return;
 
-        Vector3 direction = _player.position - transform.position;
-        direction.y = 0f;
+        // 基础方向：朝向玩家
+        Vector3 dirToPlayer = (_player.position - transform.position);
+        dirToPlayer.y = 0f;
 
-        if (direction.sqrMagnitude < 0.001f)
+        if (dirToPlayer.sqrMagnitude < 0.001f)
             return;
 
-        direction.Normalize();
+        dirToPlayer.Normalize();
 
-        // 在移动逻辑之前（已计算朝向玩家方向），尝试侧向绕行障碍
-        SteerAroundObstacles(ref direction);
+        // 障碍物绕行（带惯性）
+        if (Physics.CheckSphere(transform.position + Vector3.up * 0.5f, obstacleCheckRadius, obstacleLayerMask))
+        {
+            if (_steerTimer <= 0f)
+            {
+                Vector3 leftDir = -transform.right;
+                Vector3 rightDir = transform.right;
+                leftDir.y = 0f;
+                rightDir.y = 0f;
+                leftDir.Normalize();
+                rightDir.Normalize();
 
-        // 使用（可能已调整的）方向移动与朝向
-        transform.position += direction * moveSpeed * Time.deltaTime;
-        transform.rotation = Quaternion.LookRotation(direction);
+                bool leftBlocked = Physics.CheckSphere(transform.position + leftDir * obstacleCheckRadius * 1.5f + Vector3.up * 0.5f, obstacleCheckRadius, obstacleLayerMask);
+                bool rightBlocked = Physics.CheckSphere(transform.position + rightDir * obstacleCheckRadius * 1.5f + Vector3.up * 0.5f, obstacleCheckRadius, obstacleLayerMask);
+
+                if (!leftBlocked && !rightBlocked)
+                    _steerDirection = (Random.value < 0.5f ? leftDir : rightDir);
+                else if (!leftBlocked)
+                    _steerDirection = leftDir;
+                else if (!rightBlocked)
+                    _steerDirection = rightDir;
+                else
+                    _steerDirection = -dirToPlayer;
+
+                _steerTimer = 0.3f;
+            }
+            else
+            {
+                _steerTimer -= Time.deltaTime;
+            }
+
+            dirToPlayer = (_steerDirection * 0.7f + dirToPlayer * 0.3f);
+            dirToPlayer.y = 0f;
+            if (dirToPlayer.sqrMagnitude < 0.0001f)
+                return;
+            dirToPlayer.Normalize();
+        }
+        else
+        {
+            _steerTimer = 0f;
+            _steerDirection = Vector3.zero;
+        }
+
+        // 应用移动（保持原有的移动方式）
+        transform.position += dirToPlayer * moveSpeed * Time.deltaTime;
+        transform.rotation = Quaternion.LookRotation(dirToPlayer);
     }
 
     void SteerAroundObstacles(ref Vector3 directionToPlayer)

@@ -1305,6 +1305,7 @@ MonoBehaviour:
   obstacleLayerMask:
     serializedVersion: 2
     m_Bits: 128
+  _steerTimer: 0.3
 --- !u!23 &809184257
 MeshRenderer:
   m_ObjectHideFlags: 0
