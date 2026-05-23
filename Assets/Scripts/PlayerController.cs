@@ -134,32 +134,6 @@ public class PlayerController : MonoBehaviour
         transform.position = finalPos;
     }
 
-    Enemy FindNearestEnemy()
-    {
-        Enemy[] enemies = FindObjectsOfType<Enemy>();
-        Enemy nearest = null;
-        float nearestSqrDist = float.MaxValue;
-        Vector3 origin = transform.position;
-
-        foreach (Enemy enemy in enemies)
-        {
-            if (enemy == null || !enemy.gameObject.activeInHierarchy)
-                continue;
-
-            Vector3 delta = enemy.transform.position - origin;
-            delta.y = 0f;
-            float sqrDist = delta.sqrMagnitude;
-
-            if (sqrDist < nearestSqrDist)
-            {
-                nearestSqrDist = sqrDist;
-                nearest = enemy;
-            }
-        }
-
-        return nearest;
-    }
-
     public void TakeDamage(int amount)
     {
         _currentHealth -= amount;
