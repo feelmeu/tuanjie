@@ -17,6 +17,7 @@ public class VirtualJoystick : MonoBehaviour
     private RectTransform handleRect;
     private Vector2 startTouchPosition;
     private Vector2 inputDirection;
+    private float effectiveMaxRadius;
 
     public Vector2 InputDirection => inputDirection;
 
@@ -75,14 +76,6 @@ public class VirtualJoystick : MonoBehaviour
         DestroyJoystick();
     }
 
-    /// <summary>
-    /// 在指定屏幕坐标创建摇杆。
-    /// 坐标转换关键点：
-    /// 1. 使用 RectTransformUtility.ScreenPointToLocalPointInRectangle 将屏幕坐标转换为 Canvas 局部坐标
-    /// 2. 对于 Screen Space Overlay 模式，worldCamera 传 null
-    /// 3. 对于 Screen Space Camera 模式，传入 Canvas 的 worldCamera
-    /// 4. 背景的 anchoredPosition 直接使用转换后的局部坐标
-    /// </summary>
     public void CreateJoystick(Vector2 screenPosition)
     {
         if (currentJoystick != null)
@@ -112,18 +105,13 @@ public class VirtualJoystick : MonoBehaviour
         if (handleRect != null)
             handleRect.anchoredPosition = Vector2.zero;
 
+        float canvasScale = parentCanvas.scaleFactor;
+        effectiveMaxRadius = maxRadius * canvasScale;
+
         startTouchPosition = screenPosition;
         inputDirection = Vector2.zero;
     }
 
-    /// <summary>
-    /// 更新摇杆手柄位置。
-    /// 坐标转换关键点：
-    /// 1. 将当前触摸位置转换为 Canvas 局部坐标
-    /// 2. 计算相对于背景中心的偏移量 deltaLocal = localCur - backgroundRect.anchoredPosition
-    /// 3. 由于 anchoredPosition 已经是局部坐标，deltaLocal 自动适应 Canvas 缩放
-    /// 4. 使用 Canvas 的 localScale.x 作为缩放因子来调整 maxRadius，以保持物理手感一致
-    /// </summary>
     public void UpdateJoystick(Vector2 currentPosition)
     {
         if (currentJoystick == null || handleRect == null || backgroundRect == null)
@@ -138,13 +126,10 @@ public class VirtualJoystick : MonoBehaviour
             canvasRect, currentPosition, worldCam, out Vector2 localCur);
 
         Vector2 deltaLocal = localCur - backgroundRect.anchoredPosition;
-
-        float scaleFactor = canvasRect.localScale.x;
-        float scaledRadius = maxRadius * scaleFactor;
-        deltaLocal = Vector2.ClampMagnitude(deltaLocal, scaledRadius);
+        deltaLocal = Vector2.ClampMagnitude(deltaLocal, effectiveMaxRadius);
 
         handleRect.anchoredPosition = deltaLocal;
-        inputDirection = deltaLocal / scaledRadius;
+        inputDirection = deltaLocal / effectiveMaxRadius;
     }
 
     public void DestroyJoystick()
