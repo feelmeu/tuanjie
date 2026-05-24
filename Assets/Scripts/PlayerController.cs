@@ -31,6 +31,13 @@ public class PlayerController : MonoBehaviour
     // 当前已获得的经验值
     [SerializeField] int currentExperience = 0;
 
+    // ==================== 单位配置相关字段 ====================
+    [Header("Unit Config")]
+    // 单位配置（包含高度等数据）
+    public UnitConfig unitConfig;
+    // 目标高度（用于锁定Y轴）
+    float _targetHeight;
+
     // ==================== 障碍物规避相关字段 ====================
     [Header("Obstacle Avoidance")]
     // 障碍物检测半径（球形检测的范围）
@@ -90,9 +97,12 @@ public class PlayerController : MonoBehaviour
             currentMaxExperience = 100;
         }
 
-        // 设置玩家初始高度为1米（避免角色陷入地面）
+        // 初始化目标高度（从配置读取或使用默认值）
+        _targetHeight = (unitConfig != null) ? unitConfig.colliderCenterY : 1f;
+        
+        // 设置玩家初始高度（避免角色陷入地面）
         Vector3 pos = transform.position;
-        pos.y = 1f;
+        pos.y = _targetHeight;
         transform.position = pos;
     }
 
@@ -126,6 +136,11 @@ public class PlayerController : MonoBehaviour
             GainExperience(1000);
         }
 #endif
+
+        // 锁定 Y 坐标为目标高度（防止移动时高度变化）
+        Vector3 pos = transform.position;
+        pos.y = _targetHeight;
+        transform.position = pos;
     }
 
     /// <summary>

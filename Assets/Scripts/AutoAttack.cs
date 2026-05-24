@@ -16,6 +16,11 @@ public class AutoAttack : MonoBehaviour
     // 攻击范围（敌人必须在此范围内才会被攻击）
     [SerializeField] float attackRange = 15f;
 
+    // ==================== 单位配置相关字段 ====================
+    [Header("Unit Config")]
+    // 玩家单位配置（用于获取发射高度）
+    public UnitConfig playerUnitConfig;
+
     // ==================== 公共属性 ====================
     // 当前攻击目标属性（只读，供其他脚本查询当前锁定目标）
     public Enemy CurrentTarget { get; private set; }
@@ -52,9 +57,9 @@ public class AutoAttack : MonoBehaviour
             if (target == null)
                 continue;
 
-            // 计算技能发射位置（玩家前方 0.5 单位，Y 轴偏移 0.5 米避免贴地）
+            // 计算技能发射位置（玩家前方 0.5 单位，Y 轴偏移从配置读取避免贴地）
             Vector3 spawnPosition = transform.position + transform.forward * 0.5f;
-            spawnPosition.y = 0.5f;
+            spawnPosition.y = (playerUnitConfig != null) ? playerUnitConfig.colliderCenterY : 0.5f;
 
             // 计算从发射位置到目标的方向向量
             Vector3 direction = target.transform.position - spawnPosition;

@@ -2299,6 +2299,7 @@ MonoBehaviour:
   obstacleLayerMask:
     serializedVersion: 2
     m_Bits: 128
+  unitConfig: {fileID: 11400000, guid: a91cac8a539fe794497b9a94471f32bf, type: 2}
 --- !u!23 &809184257
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -4482,6 +4483,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   searchRadius: 16
   attackRange: 15
+  playerUnitConfig: {fileID: 11400000, guid: 2c6b167582c9e8948b68a41125134dc0, type: 2}
 --- !u!114 &1543729497
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4500,6 +4502,7 @@ MonoBehaviour:
   levelProgressionData: {fileID: 11400000, guid: eeaf44755b358ac4cafa22ee3c50b29a,
     type: 2}
   currentExperience: 0
+  unitConfig: {fileID: 0}
   obstacleCheckRadius: 0.3
   obstacleLayerMask:
     serializedVersion: 2

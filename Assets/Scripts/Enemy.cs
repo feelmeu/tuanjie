@@ -28,6 +28,10 @@ public class Enemy : MonoBehaviour
     // 障碍物层掩码
     [SerializeField] LayerMask obstacleLayerMask;
 
+    [Header("Unit Config")]
+    // 单位配置（包含高度等数据）
+    public UnitConfig unitConfig;
+
     // 玩家变换组件引用
     Transform _player;
     // 渲染器组件引用
@@ -40,6 +44,8 @@ public class Enemy : MonoBehaviour
     int _currentHealth;
     // 敌人是否激活
     bool _isActive;
+    // 目标高度（用于锁定Y轴）
+    float _targetHeight;
 
     // 减速效果计时器
     float _slowTimer;
@@ -95,6 +101,9 @@ public class Enemy : MonoBehaviour
         // 查找玩家对象
         GameObject playerObj = GameObject.FindGameObjectWithTag("Player");
         _player = playerObj != null ? playerObj.transform : null;
+        
+        // 初始化目标高度（从配置读取或使用默认值）
+        _targetHeight = (unitConfig != null) ? unitConfig.colliderCenterY : 0.5f;
     }
 
     /// <summary>
@@ -187,6 +196,11 @@ public class Enemy : MonoBehaviour
         transform.position += dirToPlayer * moveSpeed * Time.deltaTime;
         // 朝向移动方向
         transform.rotation = Quaternion.LookRotation(dirToPlayer);
+        
+        // 锁定 Y 坐标为目标高度（防止移动时高度变化）
+        Vector3 pos = transform.position;
+        pos.y = _targetHeight;
+        transform.position = pos;
     }
 
     /// <summary>
