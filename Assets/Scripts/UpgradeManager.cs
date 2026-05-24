@@ -58,16 +58,17 @@ public class UpgradeManager : MonoBehaviour
 
             if (existingSkill != null)
             {
-                int nextLevel = existingSkill.UpgradeLevel;
-                if (skillData.upgradeSteps != null && nextLevel < skillData.upgradeSteps.Length)
+                int stepIndex = existingSkill.UpgradeLevel;
+                int displayLevel = stepIndex + 2;
+                if (skillData.upgradeSteps != null && stepIndex < skillData.upgradeSteps.Length)
                 {
-                    description = skillData.upgradeSteps[nextLevel].description;
+                    description = skillData.upgradeSteps[stepIndex].description;
                 }
                 else
                 {
                     description = "已达最大等级";
                 }
-                mainText = "升级 " + skillData.skillName + " Lv." + (nextLevel + 1);
+                mainText = "升级 " + skillData.skillName + " Lv." + displayLevel;
             }
             else
             {
@@ -120,6 +121,7 @@ public class UpgradeManager : MonoBehaviour
 
     void GenerateRandomSkills()
     {
+
         if (allPossibleSkills == null || allPossibleSkills.Length == 0)
             return;
 
