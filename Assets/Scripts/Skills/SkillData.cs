@@ -8,6 +8,21 @@ public enum ElementType
     Lightning
 }
 
+[System.Serializable]
+public struct UpgradeStep
+{
+    public string description;
+    public float damageMultiplier;
+    public float cooldownMultiplier;
+    public float slowAmount;
+    public float burnDamagePerSec;
+    public float burnDuration;
+    public int pierceCount;
+    public int chainCountBonus;
+    public float areaRadius;
+    public float healOnKill;
+}
+
 [CreateAssetMenu(fileName = "NewSkillData", menuName = "Skills/Skill Data", order = 1)]
 public class SkillData : ScriptableObject
 {
@@ -30,4 +45,7 @@ public class SkillData : ScriptableObject
     public float slowDuration;
     public int chainCount;
     public float chainRange = 10f;
+
+    [Header("Upgrade Path")]
+    public UpgradeStep[] upgradeSteps;
 }

@@ -14,7 +14,9 @@ public class PlayerController : MonoBehaviour
     [SerializeField] int maxHealth = 10;
 
     [Header("Experience")]
-    [SerializeField] int maxExperience = 100;
+    [SerializeField] int baseMaxExperience = 100;
+    [SerializeField] float experienceGrowthRate = 1.2f;
+    int maxExperience;
     [SerializeField] int currentExperience = 0;
 
     [Header("Obstacle Avoidance")]
@@ -39,6 +41,7 @@ public class PlayerController : MonoBehaviour
         _controller.radius = 0.5f;
         _controller.center = Vector3.zero;
         _currentHealth = maxHealth;
+        maxExperience = baseMaxExperience;
 
         Vector3 pos = transform.position;
         pos.y = 1f;
@@ -144,11 +147,11 @@ public class PlayerController : MonoBehaviour
     {
         currentExperience += amount;
         Debug.Log($"经验 +{amount}，当前 {currentExperience}/{maxExperience}");
-        if (currentExperience >= maxExperience)
+        while (currentExperience >= maxExperience)
         {
             Debug.Log("升级！");
             currentExperience -= maxExperience;
-            maxExperience = Mathf.RoundToInt(maxExperience * 1.2f);
+            maxExperience = Mathf.RoundToInt(maxExperience * experienceGrowthRate);
             if (UpgradeManager.Instance != null)
                 UpgradeManager.Instance.ShowUpgradePanel();
         }
