@@ -12,4 +12,4 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 70068876481ea23428d9cb9c500b1bb0, type: 3}
   m_Name: LevelProgressionData
   m_EditorClassIdentifier: 
-  experienceRequired: 
+  experienceRequired: 640000007800000096000000c80000002c010000f4010000ee020000e80300001405000040060000

@@ -52,6 +52,10 @@ public class Enemy : MonoBehaviour
     // 避障转向计时器
     float _steerTimer;
 
+    // 燃烧相关字段
+    // 燃烧协程引用（用于停止协程）
+    Coroutine _burnCoroutine;
+
     // Shader颜色属性ID（用于高效修改材质颜色）
     static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
 
@@ -271,6 +275,67 @@ public class Enemy : MonoBehaviour
     }
 
     /// <summary>
+    /// 应用燃烧效果：每秒造成持续伤害，持续指定时间
+    /// 使用协程实现，可以叠加刷新持续时间
+    /// </summary>
+    /// <param name="damagePerSec">每秒造成的伤害值</param>
+    /// <param name="duration">燃烧持续时间（秒）</param>
+    public void ApplyBurn(float damagePerSec, float duration)
+    {
+        Debug.Log($"{gameObject.name} 受到燃烧伤害 {damagePerSec}，剩余血量 {_currentHealth}");
+        // 如果已经有燃烧协程在运行，先停止它
+        if (_burnCoroutine != null)
+        {
+            StopCoroutine(_burnCoroutine);
+        }
+        // 启动新的燃烧协程
+        _burnCoroutine = StartCoroutine(BurnCoroutine(damagePerSec, duration));
+    }
+
+    /// <summary>
+    /// 燃烧协程：每秒造成伤害，持续指定时间
+    /// </summary>
+    /// <param name="damagePerSec">每秒造成的伤害值</param>
+    /// <param name="duration">燃烧持续时间（秒）</param>
+    IEnumerator BurnCoroutine(float damagePerSec, float duration)
+    {
+        // 保存初始伤害值用于计算
+        float remainingDuration = duration;
+        // 伤害间隔为1秒
+        float tickInterval = 1f;
+        // 累计已造成的伤害
+        float totalDamage = 0f;
+
+        // 循环直到燃烧持续时间结束
+        while (remainingDuration > 0)
+        {
+            // 等待1秒（tick间隔）
+            yield return new WaitForSeconds(tickInterval);
+
+            // 如果敌人已死亡或未激活，停止协程
+            if (!_isActive)
+                yield break;
+
+            // 重新检查剩余时间（可能在等待期间发生变化）
+            remainingDuration -= tickInterval;
+            if (remainingDuration <= 0)
+                break;
+
+            // 累计总伤害
+            totalDamage += damagePerSec;
+            // 调用 TakeDamage 造成伤害（使用整数伤害值）
+            TakeDamage(Mathf.RoundToInt(damagePerSec));
+
+            // 如果敌人已死亡，停止协程
+            if (!_isActive)
+                yield break;
+        }
+
+        // 燃烧结束，清空协程引用
+        _burnCoroutine = null;
+    }
+
+    /// <summary>
     /// 受到伤害
     /// </summary>
     /// <param name="amount">伤害值</param>
@@ -343,6 +408,12 @@ public class Enemy : MonoBehaviour
         // 重置减速状态
         _slowTimer = 0f;
         _slowPercent = 0f;
+        // 停止燃烧协程
+        if (_burnCoroutine != null)
+        {
+            StopCoroutine(_burnCoroutine);
+            _burnCoroutine = null;
+        }
         // 停止所有协程
         StopAllCoroutines();
         // 恢复原始颜色
@@ -374,5 +445,11 @@ public class Enemy : MonoBehaviour
     void OnDisable()
     {
         _isActive = false;
+        // 确保停止燃烧协程
+        if (_burnCoroutine != null)
+        {
+            StopCoroutine(_burnCoroutine);
+            _burnCoroutine = null;
+        }
     }
 }

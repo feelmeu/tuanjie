@@ -1,9 +1,11 @@
-// 引入Unity引擎命名空间
+// 引入必要的命名空间
 using UnityEngine;
+// 引入哈希集合命名空间（用于记录已穿透的敌人）
+using System.Collections.Generic;
 
 /// <summary>
 /// 射弹类，负责处理射弹的运动、碰撞检测和特殊效果
-/// 支持链式攻击和多种伤害类型（减速等）
+/// 支持链式攻击、穿透攻击和燃烧效果
 /// </summary>
 [RequireComponent(typeof(SphereCollider))]
 public class Projectile : MonoBehaviour
@@ -32,6 +34,16 @@ public class Projectile : MonoBehaviour
     int _chainCount;
     // 射弹是否激活
     bool _active;
+
+    // 穿透相关运行时参数
+    // 剩余穿透次数（每次穿透一个敌人后减1，为0时正常回收）
+    int _pierceCount;
+    // 每秒燃烧伤害值
+    float _burnDamagePerSec;
+    // 燃烧持续时间
+    float _burnDuration;
+    // 已穿透过的敌人集合（防止同一敌人被多次穿透造成重复伤害）
+    HashSet<Enemy> _piercedEnemies;
 
     /// <summary>
     /// 初始化方法：设置碰撞器属性
@@ -100,6 +112,12 @@ public class Projectile : MonoBehaviour
         _active = true;
         // 设置连锁次数（如果传入有效值则使用，否则使用技能数据默认值）
         _chainCount = (chainCount >= 0) ? chainCount : data.chainCount;
+        // 重置穿透次数（运行时由 SetRuntimeParams 设置）
+        _pierceCount = 0;
+        _burnDamagePerSec = 0f;
+        _burnDuration = 0f;
+        // 初始化已穿透敌人集合
+        _piercedEnemies = new HashSet<Enemy>();
 
         // 获取渲染器组件，设置射弹颜色
         Renderer rend = GetComponent<Renderer>();
@@ -109,6 +127,20 @@ public class Projectile : MonoBehaviour
         // 设置射弹朝向
         if (_direction.sqrMagnitude > 0.001f)
             transform.rotation = Quaternion.LookRotation(_direction);
+    }
+
+    /// <summary>
+    /// 设置运行时参数（穿透和燃烧效果）
+    /// 由技能在发射时调用，传递升级后的特殊效果数值
+    /// </summary>
+    /// <param name="pierceCount">穿透次数</param>
+    /// <param name="burnDamage">每秒燃烧伤害</param>
+    /// <param name="burnDuration">燃烧持续时间</param>
+    public void SetRuntimeParams(int pierceCount, float burnDamage, float burnDuration)
+    {
+        _pierceCount = pierceCount;
+        _burnDamagePerSec = burnDamage;
+        _burnDuration = burnDuration;
     }
 
     /// <summary>
@@ -151,6 +183,13 @@ public class Projectile : MonoBehaviour
             return;
         }
 
+        // 检测是否碰撞到障碍物层
+        if ((obstacleLayerMask.value & (1 << other.gameObject.layer)) != 0)
+        {
+            ReturnToPool();
+            return;
+        }
+
         // 检测是否碰撞到敌人
         if (other.CompareTag("Enemy"))
         {
@@ -159,35 +198,61 @@ public class Projectile : MonoBehaviour
             {
                 // 计算要应用的伤害（确保至少为1）
                 int damageToApply = (_damage > 0) ? _damage : 1;
-                // 对敌人造成伤害
-                enemy.TakeDamage(damageToApply);
 
-                // 如果有技能数据，应用特殊效果
-                if (_skillData != null)
+                // ========== 穿透逻辑 ==========
+                bool shouldPierce = false;
+                if (_pierceCount > 0)
                 {
-                    // 应用减速效果
-                    if (_skillData.slowAmount > 0)
-                        enemy.ApplySlow(_skillData.slowAmount, _skillData.slowDuration);
-
-                    // 处理链式攻击
-                    if (_chainCount > 0)
+                    // 如果该敌人尚未被穿透过
+                    if (!_piercedEnemies.Contains(enemy))
                     {
-                        _chainCount--;
-                        ChainToNextEnemy(enemy.transform.position);
+                        // 对敌人造成伤害
+                        enemy.TakeDamage(damageToApply);
+                        // 将敌人加入已穿透集合
+                        _piercedEnemies.Add(enemy);
+                        // 穿透次数减1
+                        _pierceCount--;
+                        // 标记为穿透模式，不回收射弹
+                        shouldPierce = true;
+
+                        // 如果有技能数据，应用减速效果
+                        if (_skillData != null && _skillData.slowAmount > 0)
+                            enemy.ApplySlow(_skillData.slowAmount, _skillData.slowDuration);
                     }
                 }
+
+                // ========== 非穿透模式：直接造成伤害 ==========
+                if (!shouldPierce)
+                {
+                    enemy.TakeDamage(damageToApply);
+
+                    // 如果有技能数据，应用减速效果
+                    if (_skillData != null && _skillData.slowAmount > 0)
+                        enemy.ApplySlow(_skillData.slowAmount, _skillData.slowDuration);
+                }
+
+                // ========== 燃烧逻辑 ==========
+                if (_burnDamagePerSec > 0 && _burnDuration > 0)
+                {
+                    enemy.ApplyBurn(_burnDamagePerSec, _burnDuration);
+                }
+
+                // ========== 连锁逻辑（保持原有逻辑）==========
+                if (_skillData != null && _chainCount > 0)
+                {
+                    _chainCount--;
+                    ChainToNextEnemy(enemy.transform.position);
+                }
+
+                // ========== 穿透判断后决定是否回收 ==========
+                // 如果还有穿透次数，不回收射弹，继续飞行
+                if (_pierceCount > 0)
+                    return;
+
+                // 穿透次数用尽，正常回收射弹
+                ReturnToPool();
+                return;
             }
-
-            // 命中敌人后返回对象池
-            ReturnToPool();
-            return;
-        }
-
-        // 检测是否碰撞到障碍物层
-        if ((obstacleLayerMask.value & (1 << other.gameObject.layer)) != 0)
-        {
-            ReturnToPool();
-            return;
         }
     }
 

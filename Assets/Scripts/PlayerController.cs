@@ -47,6 +47,8 @@ public class PlayerController : MonoBehaviour
     Vector3 _previousPosition;
     // 最后移动方向（用于无目标时的朝向保持）
     Vector3 _lastMoveDirection;
+    // 待处理的升级次数计数（用于连续升级）
+    private int pendingUpgradeCount = 0;
 
     // ==================== 公共属性（供其他脚本访问） ====================
     // 当前生命值属性（只读，外部只能通过 TakeDamage 减少）
@@ -59,6 +61,8 @@ public class PlayerController : MonoBehaviour
     public int MaxExperience => currentMaxExperience;
     // 玩家等级属性（可读，内部可写）
     public int PlayerLevel { get; private set; } = 1;
+    // 是否有待处理的升级
+    public bool HasPendingUpgrade => pendingUpgradeCount > 0;
 
     /// <summary>
     /// 初始化方法：游戏启动时调用一次，设置角色控制器和初始状态
@@ -114,6 +118,14 @@ public class PlayerController : MonoBehaviour
 
         // 处理障碍物规避（检测是否卡在障碍物中，如果是则回退）
         AvoidObstacles();
+
+#if UNITY_EDITOR
+        // 按 R 键快速获得 1000 经验值（仅在编辑器中生效，用于测试升级）
+        if (Input.GetKeyDown(KeyCode.R))
+        {
+            GainExperience(1000);
+        }
+#endif
     }
 
     /// <summary>
@@ -288,12 +300,25 @@ public class PlayerController : MonoBehaviour
             }
             else
             {
-                currentMaxExperience = 100;
+                currentMaxExperience = Mathf.RoundToInt(currentMaxExperience * 1.2f);
             }
-            // 显示升级面板（让玩家选择新技能或升级现有技能）
-            if (UpgradeManager.Instance != null)
-                UpgradeManager.Instance.ShowUpgradePanel();
+            // 每升一级，计数加1
+            pendingUpgradeCount++;
         }
+
+        // 循环结束后，如果有待处理升级，调用升级面板
+        if (pendingUpgradeCount > 0 && UpgradeManager.Instance != null)
+        {
+            UpgradeManager.Instance.ShowUpgradePanel();
+        }
+    }
+
+    /// <summary>
+    /// 完成升级：当升级面板关闭时调用，减少待处理计数
+    /// </summary>
+    public void CompleteUpgrade()
+    {
+        pendingUpgradeCount--;
     }
 
     /// <summary>

@@ -26,8 +26,8 @@ MonoBehaviour:
   chainRange: 8
   upgradeSteps:
   - description: "\u8FDE\u9501\u6B21\u6570 +1"
-    damageMultiplier: 0
-    cooldownMultiplier: 0
+    damageMultiplier: 1
+    cooldownMultiplier: 1
     slowAmount: 0
     burnDamagePerSec: 0
     burnDuration: 0
@@ -37,31 +37,31 @@ MonoBehaviour:
     healOnKill: 0
   - description: "\u8FDE\u9501\u8303\u56F4\u6269\u592750%"
     damageMultiplier: 1
-    cooldownMultiplier: 0
+    cooldownMultiplier: 1
     slowAmount: 0
     burnDamagePerSec: 0
     burnDuration: 0
     pierceCount: 0
-    chainCountBonus: 0
+    chainCountBonus: 1
     areaRadius: 0
     healOnKill: 0
   - description: "\u4F24\u5BB3 +50%"
     damageMultiplier: 1.5
-    cooldownMultiplier: 0
+    cooldownMultiplier: 1
     slowAmount: 0
     burnDamagePerSec: 0
     burnDuration: 0
     pierceCount: 0
-    chainCountBonus: 0
+    chainCountBonus: 1
     areaRadius: 0
     healOnKill: 0
   - description: "\u989D\u5916\u5411\u968F\u673A\u654C\u4EBA\u53D1\u5C04\u4E00\u9053\u95EA\u7535"
     damageMultiplier: 1.5
-    cooldownMultiplier: 0
+    cooldownMultiplier: 1
     slowAmount: 0
     burnDamagePerSec: 0
     burnDuration: 0
     pierceCount: 0
-    chainCountBonus: 0
+    chainCountBonus: 2
     areaRadius: 0
     healOnKill: 0

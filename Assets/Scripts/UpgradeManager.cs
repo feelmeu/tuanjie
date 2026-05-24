@@ -164,7 +164,22 @@ public class UpgradeManager : MonoBehaviour
         // 隐藏升级面板
         if (upgradeCanvas != null)
             upgradeCanvas.gameObject.SetActive(false);
-        // 恢复游戏时间（1.0 为正常速度）
+
+        // 检查是否还有待处理的升级（连续升级情况）
+        PlayerController player = FindObjectOfType<PlayerController>();
+        if (player != null)
+        {
+            // 完成当前这次升级选择
+            player.CompleteUpgrade();
+            // 还有升级次数，再次弹出面板
+            if (player.HasPendingUpgrade)
+            {
+                ShowUpgradePanel();
+                return;
+            }
+        }
+
+        // 没有待处理升级，正常恢复游戏
         Time.timeScale = 1f;
     }
 
