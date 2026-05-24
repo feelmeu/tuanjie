@@ -19,15 +19,6 @@
       },
       "url": "https://packages.tuanjie.cn"
     },
-    "cn.unity.uos.launcher": {
-      "version": "https://cnb.cool/unity/uos/UOSLauncher.git",
-      "depth": 0,
-      "source": "git",
-      "dependencies": {
-        "com.unity.nuget.newtonsoft-json": "3.2.1"
-      },
-      "hash": "f551493cc0508359b3e35bc3c64a747086f84716"
-    },
     "com.coplaydev.unity-mcp": {
       "version": "https://github.com/CoplayDev/unity-mcp.git?path=/MCPForUnity",
       "depth": 0,

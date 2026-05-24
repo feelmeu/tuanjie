@@ -73,6 +73,25 @@ public class PlayerController : MonoBehaviour
         if (moveDir.sqrMagnitude > 1f)
             moveDir.Normalize();
 
+        // ========== 方案 A：键盘优先，摇杆备用（默认启用）==========
+        if (moveDir.sqrMagnitude < 0.01f && VirtualJoystick.Instance != null)
+        {
+            Vector2 joystickInput = VirtualJoystick.Instance.InputDirection;
+            if (joystickInput.sqrMagnitude > 0.01f)
+            {
+                moveDir = new Vector3(joystickInput.x, 0f, joystickInput.y);
+            }
+        }
+
+        // ========== 方案 B：输入叠加（取消注释下方代码，注释上方方案 A）==========
+        // Vector2 joystickInput = Vector2.zero;
+        // if (VirtualJoystick.Instance != null)
+        //     joystickInput = VirtualJoystick.Instance.InputDirection;
+        //
+        // Vector3 keyboardInput = moveDir;
+        // Vector3 combined = keyboardInput + new Vector3(joystickInput.x, 0f, joystickInput.y);
+        // moveDir = combined.sqrMagnitude > 1f ? combined.normalized : combined;
+
         return moveDir;
     }
 

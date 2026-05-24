@@ -1,6 +1,5 @@
 using UnityEngine;
 using UnityEngine.EventSystems;
-using UnityEngine.UI;
 
 public class VirtualJoystick : MonoBehaviour
 {
@@ -11,13 +10,13 @@ public class VirtualJoystick : MonoBehaviour
     [SerializeField] private Canvas parentCanvas;
 
     [Header("Settings")]
-    [SerializeField] private float joystickRadius = 100f;
+    [SerializeField] private float maxRadius = 100f;
 
     private GameObject currentJoystick;
-    private RectTransform joystickBackground;
-    private RectTransform joystickKnob;
+    private RectTransform backgroundRect;
+    private RectTransform handleRect;
+    private Vector2 startTouchPosition;
     private Vector2 inputDirection;
-    private bool isTouchActive;
 
     public Vector2 InputDirection => inputDirection;
 
@@ -33,6 +32,10 @@ public class VirtualJoystick : MonoBehaviour
 
     void Update()
     {
+#if UNITY_EDITOR || UNITY_STANDALONE
+        HandleEditorInput();
+#endif
+
         if (Input.touchCount > 0)
         {
             Touch touch = Input.GetTouch(0);
@@ -40,92 +43,105 @@ public class VirtualJoystick : MonoBehaviour
             switch (touch.phase)
             {
                 case TouchPhase.Began:
-                    HandleTouchBegan(touch);
+                    OnTouchBegan(touch);
                     break;
                 case TouchPhase.Moved:
                 case TouchPhase.Stationary:
-                    HandleTouchMoved(touch);
+                    OnTouchMoved(touch);
                     break;
                 case TouchPhase.Ended:
                 case TouchPhase.Canceled:
-                    HandleTouchEnded();
+                    OnTouchEnded(touch);
                     break;
             }
         }
     }
 
-    void HandleTouchBegan(Touch touch)
+    void OnTouchBegan(Touch touch)
     {
         if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject(touch.fingerId))
             return;
 
+        CreateJoystick(touch.position);
+    }
+
+    void OnTouchMoved(Touch touch)
+    {
+        UpdateJoystick(touch.position);
+    }
+
+    void OnTouchEnded(Touch touch)
+    {
+        DestroyJoystick();
+    }
+
+    public void CreateJoystick(Vector2 screenPosition)
+    {
         if (currentJoystick != null)
-            return;
+            DestroyJoystick();
 
         if (joystickPrefab == null || parentCanvas == null)
             return;
 
-        Vector2 touchPosition = touch.position;
-        currentJoystick = Instantiate(joystickPrefab, touchPosition, Quaternion.identity, parentCanvas.transform);
+        currentJoystick = Instantiate(joystickPrefab, parentCanvas.transform);
+        backgroundRect = currentJoystick.GetComponent<RectTransform>();
 
-        CanvasScaler canvasScaler = parentCanvas.GetComponent<CanvasScaler>();
-        if (canvasScaler != null)
+        if (backgroundRect != null && backgroundRect.childCount > 0)
         {
-            Vector2 screenResolution = new Vector2(Screen.width, Screen.height);
-            Vector2 canvasResolution = canvasScaler.referenceResolution;
-            float scaleFactor = canvasScaler.matchWidthOrHeight == 0
-                ? screenResolution.x / canvasResolution.x
-                : screenResolution.y / canvasResolution.y;
-
-            touchPosition = touchPosition / scaleFactor;
+            handleRect = backgroundRect.GetChild(0).GetComponent<RectTransform>();
         }
 
-        RectTransform joystickRect = currentJoystick.GetComponent<RectTransform>();
-        if (joystickRect != null)
-        {
-            joystickRect.anchoredPosition = touchPosition;
-        }
+        backgroundRect.position = screenPosition;
 
-        joystickBackground = currentJoystick.transform.Find("Background") as RectTransform;
-        joystickKnob = currentJoystick.transform.Find("Knob") as RectTransform;
+        if (handleRect != null)
+            handleRect.anchoredPosition = Vector2.zero;
 
-        if (joystickBackground != null && joystickKnob != null)
-        {
-            joystickRadius = joystickBackground.sizeDelta.x * 0.5f;
-        }
-
-        isTouchActive = true;
+        startTouchPosition = screenPosition;
         inputDirection = Vector2.zero;
     }
 
-    void HandleTouchMoved(Touch touch)
+    public void UpdateJoystick(Vector2 currentPosition)
     {
-        if (!isTouchActive || currentJoystick == null || joystickKnob == null || joystickBackground == null)
+        if (currentJoystick == null || handleRect == null)
             return;
 
-        Vector2 touchPosition = touch.position;
-        Vector2 joystickCenter = joystickBackground.anchoredPosition;
-        Vector2 delta = touchPosition - joystickCenter;
+        Vector2 delta = currentPosition - startTouchPosition;
+        delta = Vector2.ClampMagnitude(delta, maxRadius);
 
-        float maxDistance = joystickRadius;
-        delta = Vector2.ClampMagnitude(delta, maxDistance);
-
-        joystickKnob.anchoredPosition = delta;
-
-        inputDirection = delta / maxDistance;
+        handleRect.anchoredPosition = delta;
+        inputDirection = delta / maxRadius;
     }
 
-    void HandleTouchEnded()
+    public void DestroyJoystick()
     {
         if (currentJoystick != null)
         {
             Destroy(currentJoystick);
             currentJoystick = null;
-            joystickBackground = null;
-            joystickKnob = null;
+            backgroundRect = null;
+            handleRect = null;
         }
 
-        isTouchActive = false;
         inputDirection = Vector2.zero;
     }
+
+#if UNITY_EDITOR || UNITY_STANDALONE
+    void HandleEditorInput()
+    {
+        if (Input.GetMouseButtonDown(0))
+        {
+            if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject())
+                return;
+            CreateJoystick(Input.mousePosition);
+        }
+        else if (Input.GetMouseButton(0))
+        {
+            UpdateJoystick(Input.mousePosition);
+        }
+        else if (Input.GetMouseButtonUp(0))
+        {
+            DestroyJoystick();
+        }
+    }
+#endif
 }

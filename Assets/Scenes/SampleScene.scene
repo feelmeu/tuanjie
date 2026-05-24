@@ -501,6 +501,7 @@ GameObject:
   serializedVersion: 7
   m_Component:
   - component: {fileID: 16018399}
+  - component: {fileID: 16018400}
   m_Layer: 5
   m_HasEditorInfo: 1
   m_Name: JoystickContainer
@@ -528,6 +529,22 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 100, y: 100}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &16018400
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 16018398}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 740dacda4a398a644832f84e71633757, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  joystickPrefab: {fileID: 5859408692072624263, guid: 7cfb18ae10e2e6b4bb48cda72b6bec66,
+    type: 3}
+  parentCanvas: {fileID: 769859501}
+  joystickRadius: 100
 --- !u!1 &95784238
 GameObject:
   m_ObjectHideFlags: 0

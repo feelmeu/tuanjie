@@ -2,7 +2,6 @@
   "dependencies": {
     "cn.tuanjie.codely.bridge": "1.0.52",
     "cn.tuanjie.wx-uploader": "0.1.4",
-    "cn.unity.uos.launcher": "https://cnb.cool/unity/uos/UOSLauncher.git",
     "com.coplaydev.unity-mcp": "https://github.com/CoplayDev/unity-mcp.git?path=/MCPForUnity",
     "com.qq.weixin.minigame": "https://gitee.com/wechat-minigame/minigame-tuanjie-transform-sdk.git#v0.1.29",
     "com.unity.collab-proxy": "2.12.4",
