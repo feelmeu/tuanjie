@@ -16,6 +16,8 @@ public class HUDController : MonoBehaviour
     [Header("Experience Bar")]
     // 经验条填充图组件
     [SerializeField] Image experienceBarFill;
+    // 经验数值文本组件
+    [SerializeField] TextMeshProUGUI experienceText;
     // 等级文本组件
     [SerializeField] TextMeshProUGUI levelText;
 
@@ -52,6 +54,12 @@ public class HUDController : MonoBehaviour
         {
             float fillAmount = (float)player.CurrentExperience / player.MaxExperience;
             experienceBarFill.fillAmount = fillAmount;
+        }
+
+        // 更新经验数值文本
+        if (experienceText != null)
+        {
+            experienceText.text = player.CurrentExperience + " / " + player.MaxExperience;
         }
 
         // 更新等级文本
