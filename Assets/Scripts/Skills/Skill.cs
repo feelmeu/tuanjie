@@ -128,6 +128,17 @@ public abstract class Skill : MonoBehaviour
     }
 
     /// <summary>
+    /// 将运行时参数（穿透、燃烧等）应用到射弹上
+    /// 由子类重写以实现特定的参数传递逻辑
+    /// </summary>
+    /// <param name="proj">目标射弹</param>
+    protected virtual void ApplyRuntimeParams(Projectile proj)
+    {
+        // 将当前技能组件上的运行时参数传递给射弹
+        proj.SetRuntimeParams(runtimePierceCount, runtimeBurnDamage, runtimeBurnDuration);
+    }
+
+    /// <summary>
     /// 升级技能：应用当前升级步骤的参数修改
     /// 根据 upgradeLevel 从 upgradeSteps 数组获取对应的升级配置
     /// </summary>

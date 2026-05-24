@@ -20,6 +20,8 @@ public class LightningBoltSkill : Skill
         {
             // 使用技能数据初始化射弹（闪电会应用连锁效果）
             proj.Initialize(skillData, direction);
+            // 应用运行时参数（穿透、燃烧等）
+            ApplyRuntimeParams(proj);
         }
         // 重置冷却计时器，开始下一轮冷却
         ResetCooldown();
