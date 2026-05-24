@@ -77,8 +77,11 @@ public class DamageNumber : MonoBehaviour
     {
         if (Camera.main != null)
         {
-            // 始终面向摄像机
-            transform.rotation = Quaternion.LookRotation(transform.position - Camera.main.transform.position);
+            // 让文字正面朝向摄像机，同时保持文字向上方向与摄像机一致
+            transform.rotation = Quaternion.LookRotation(
+                Camera.main.transform.forward,   // 文字正面朝向摄像机前方
+                Camera.main.transform.up        // 文字的向上方向跟随摄像机
+            );
         }
     }
 }
