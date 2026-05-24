@@ -26,6 +26,8 @@ MonoBehaviour:
   slowDuration: 0
   chainCount: 0
   chainRange: 10
+  pierceDamageFalloff: 0.7
+  chainDamageFalloff: 0.7
   upgradeSteps:
   - description: "\u4F24\u5BB3 +50%"
     damageMultiplier: 1.5

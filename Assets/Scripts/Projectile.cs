@@ -234,6 +234,12 @@ public class Projectile : MonoBehaviour
                     {
                         // 对敌人造成伤害
                         enemy.TakeDamage(damageToApply);
+                        // 显示伤害飘字
+                        if (DamageNumberManager.Instance != null)
+                        {
+                            Color elementColor = (_skillData != null) ? _skillData.projectileColor : Color.white;
+                            DamageNumberManager.Instance.ShowDamage(enemy.transform.position + Vector3.up * 1.5f, damageToApply, elementColor);
+                        }
                         // 将敌人加入已穿透集合
                         _piercedEnemies.Add(enemy);
                         // 穿透次数减1
@@ -257,6 +263,12 @@ public class Projectile : MonoBehaviour
                 if (!shouldPierce)
                 {
                     enemy.TakeDamage(damageToApply);
+                    // 显示伤害飘字
+                    if (DamageNumberManager.Instance != null)
+                    {
+                        Color elementColor = (_skillData != null) ? _skillData.projectileColor : Color.white;
+                        DamageNumberManager.Instance.ShowDamage(enemy.transform.position + Vector3.up * 1.5f, damageToApply, elementColor);
+                    }
 
                     // 如果有技能数据，应用减速效果
                     if (_skillData != null && _skillData.slowAmount > 0)
