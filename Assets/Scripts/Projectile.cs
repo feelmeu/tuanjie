@@ -144,6 +144,24 @@ public class Projectile : MonoBehaviour
     }
 
     /// <summary>
+    /// 设置伤害值（用于连锁伤害衰减）
+    /// </summary>
+    /// <param name="newDamage">新的伤害值</param>
+    public void SetDamage(int newDamage)
+    {
+        _damage = newDamage;
+    }
+
+    /// <summary>
+    /// 应用伤害衰减（用于穿透）
+    /// </summary>
+    /// <param name="falloff">衰减系数（0-1）</param>
+    private void ApplyDamageFalloff(float falloff)
+    {
+        _damage = Mathf.RoundToInt(_damage * falloff);
+    }
+
+    /// <summary>
     /// 每帧更新：处理射弹移动和生命周期
     /// </summary>
     void Update()
@@ -220,6 +238,9 @@ public class Projectile : MonoBehaviour
                         _piercedEnemies.Add(enemy);
                         // 穿透次数减1
                         _pierceCount--;
+                        // 应用穿透伤害衰减
+                        if (_skillData != null)
+                            ApplyDamageFalloff(_skillData.pierceDamageFalloff);
                         // 标记为穿透模式，不回收射弹
                         shouldPierce = true;
 
@@ -313,8 +334,12 @@ public class Projectile : MonoBehaviour
             Projectile chainProjectile = PoolManager.Instance.ProjectilePool.Get();
             // 设置射弹位置（稍微偏移起始位置）
             chainProjectile.transform.position = fromPosition + chainDir * 0.5f;
+            // 计算连锁伤害（应用衰减）
+            int chainDamage = Mathf.RoundToInt(_damage * _skillData.chainDamageFalloff);
             // 初始化射弹（传递剩余连锁次数）
             chainProjectile.Initialize(_skillData, chainDir, _chainCount);
+            // 设置衰减后的伤害
+            chainProjectile.SetDamage(chainDamage);
         }
     }
 

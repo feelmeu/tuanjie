@@ -83,6 +83,12 @@ public class SkillData : ScriptableObject
     public int chainCount;
     // 连锁范围（连锁目标之间的最大距离）
     public float chainRange = 10f;
+    // 穿透伤害衰减（每次穿透后伤害乘以此值，0.7 表示衰减30%）
+    [Range(0.1f, 1f)]
+    public float pierceDamageFalloff = 0.7f;
+    // 连锁伤害衰减（每次连锁后伤害乘以此值，0.7 表示衰减30%）
+    [Range(0.1f, 1f)]
+    public float chainDamageFalloff = 0.7f;
 
     // ==================== 升级路径 ====================
     [Header("Upgrade Path")]
