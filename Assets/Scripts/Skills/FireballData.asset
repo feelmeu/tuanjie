@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   skillName: Fireball
   element: 0
+  baseDescription: "\u53D1\u5C04\u4E00\u679A\u706B\u7403\uFF0C\u5BF9\u5355\u4E2A\u654C\u4EBA\u9020\u6210
+    1 \u70B9\u4F24\u5BB3"
   cooldown: 0.8
   damage: 1
   projectileSpeed: 8

@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   skillName: Ice Bolt
   element: 1
+  baseDescription: "\u53D1\u5C04\u4E00\u679A\u51B0\u9525\uFF0C\u9020\u6210 1 \u70B9\u4F24\u5BB3\u5E76\u51CF\u901F\u654C\u4EBA
+    50%\uFF0C\u6301\u7EED 2 \u79D2"
   cooldown: 1.2
   damage: 1
   projectileSpeed: 7

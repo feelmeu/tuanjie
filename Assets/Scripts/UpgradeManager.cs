@@ -103,15 +103,8 @@ public class UpgradeManager : MonoBehaviour
             // 如果玩家没有该技能，显示学习选项
             else
             {
-                // 获取第一个升级步骤的描述作为新技能描述
-                if (skillData.upgradeSteps != null && skillData.upgradeSteps.Length > 0)
-                {
-                    description = skillData.upgradeSteps[0].description;
-                }
-                else
-                {
-                    description = "获得新技能";
-                }
+                // 使用基础描述，如果为空则显示默认文本
+                description = !string.IsNullOrEmpty(skillData.baseDescription) ? skillData.baseDescription : "获得新技能";
                 mainText = "学习 " + skillData.skillName;
             }
 

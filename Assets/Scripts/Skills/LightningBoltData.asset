@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   skillName: LightningBolt
   element: 2
+  baseDescription: "\u53D1\u5C04\u4E00\u9053\u95EA\u7535\uFF0C\u9020\u6210 1 \u70B9\u4F24\u5BB3\u5E76\u8FDE\u9501\u81F3\u9644\u8FD1
+    1 \u4E2A\u654C\u4EBA"
   cooldown: 1
   damage: 1
   projectileSpeed: 15

@@ -52,6 +52,8 @@ public class SkillData : ScriptableObject
     public string skillName;
     // 技能元素类型（Fire/Ice/Lightning）
     public ElementType element;
+    // 1级技能基础效果描述
+    public string baseDescription;
 
     // ==================== 战斗属性 ====================
     [Header("Combat Stats")]
