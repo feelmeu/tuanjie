@@ -4,9 +4,6 @@ using System.Collections.Generic;
 
 public class AutoAttack : MonoBehaviour
 {
-    [Header("Skills")]
-    public List<Skill> activeSkills = new List<Skill>();
-
     [Header("Search")]
     [SerializeField] float searchRadius = 30f;
     [SerializeField] float attackRange = 15f;
@@ -17,7 +14,8 @@ public class AutoAttack : MonoBehaviour
     {
         CurrentTarget = FindNearestEnemy();
 
-        foreach (Skill skill in activeSkills)
+        Skill[] skills = GetComponents<Skill>();
+        foreach (Skill skill in skills)
         {
             if (skill == null)
                 continue;

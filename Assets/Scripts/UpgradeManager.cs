@@ -103,7 +103,7 @@ public class UpgradeManager : MonoBehaviour
         Skill[] existingSkills = player.GetComponents<Skill>();
         foreach (Skill skill in existingSkills)
         {
-            if (skill.skillData != null && skill.skillData.element == element)
+            if (skill != null && skill.skillData != null && skill.skillData.element == element)
             {
                 return skill;
             }
@@ -143,6 +143,7 @@ public class UpgradeManager : MonoBehaviour
 
     void OnSkillSelected(int index)
     {
+        Debug.Log($"OnSkillSelected called with index {index}, skill={currentChoices[index]?.skillName}");
         if (index < 0 || index >= currentChoices.Length || currentChoices[index] == null)
         {
             HideUpgradePanel();
@@ -176,18 +177,15 @@ public class UpgradeManager : MonoBehaviour
             {
                 case ElementType.Fire:
                     FireballSkill fire = player.gameObject.AddComponent<FireballSkill>();
-                    fire.Initialize(selectedData);
-                    autoAttack.activeSkills.Add(fire);
+                    fire.Initialize(selectedData);            
                     break;
                 case ElementType.Ice:
                     IceBoltSkill ice = player.gameObject.AddComponent<IceBoltSkill>();
                     ice.Initialize(selectedData);
-                    autoAttack.activeSkills.Add(ice);
                     break;
                 case ElementType.Lightning:
                     LightningBoltSkill lightning = player.gameObject.AddComponent<LightningBoltSkill>();
                     lightning.Initialize(selectedData);
-                    autoAttack.activeSkills.Add(lightning);
                     break;
             }
         }
