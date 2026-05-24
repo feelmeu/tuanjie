@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: LightningBoltData
   m_EditorClassIdentifier: 
   skillName: LightningBolt
-  element: 0
+  element: 2
   cooldown: 1
   damage: 1
   projectileSpeed: 15
