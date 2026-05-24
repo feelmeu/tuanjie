@@ -40,18 +40,75 @@ public class UpgradeManager : MonoBehaviour
 
         GenerateRandomSkills();
 
+        PlayerController player = FindObjectOfType<PlayerController>();
+
         for (int i = 0; i < skillButtons.Length; i++)
         {
             int index = i;
             skillButtons[i].onClick.RemoveAllListeners();
             skillButtons[i].onClick.AddListener(() => OnSkillSelected(index));
 
-            TMP_Text buttonText = skillButtons[i].GetComponentInChildren<TMP_Text>();
-            if (buttonText != null && currentChoices[i] != null)
+            if (currentChoices[i] == null)
+                continue;
+
+            SkillData skillData = currentChoices[i];
+            Skill existingSkill = FindExistingSkill(player, skillData.element);
+            string mainText;
+            string description;
+
+            if (existingSkill != null)
             {
-                buttonText.text = currentChoices[i].skillName;
+                int nextLevel = existingSkill.UpgradeLevel;
+                if (skillData.upgradeSteps != null && nextLevel < skillData.upgradeSteps.Length)
+                {
+                    description = skillData.upgradeSteps[nextLevel].description;
+                }
+                else
+                {
+                    description = "已达最大等级";
+                }
+                mainText = "升级 " + skillData.skillName + " Lv." + (nextLevel + 1);
+            }
+            else
+            {
+                if (skillData.upgradeSteps != null && skillData.upgradeSteps.Length > 0)
+                {
+                    description = skillData.upgradeSteps[0].description;
+                }
+                else
+                {
+                    description = "获得新技能";
+                }
+                mainText = "学习 " + skillData.skillName;
+            }
+
+            TMP_Text[] textComponents = skillButtons[i].GetComponentsInChildren<TMP_Text>();
+            if (textComponents.Length >= 2)
+            {
+                textComponents[0].text = mainText;
+                textComponents[1].text = description;
+            }
+            else if (textComponents.Length == 1)
+            {
+                textComponents[0].text = mainText + "\n" + description;
             }
         }
+    }
+
+    Skill FindExistingSkill(PlayerController player, ElementType element)
+    {
+        if (player == null)
+            return null;
+
+        Skill[] existingSkills = player.GetComponents<Skill>();
+        foreach (Skill skill in existingSkills)
+        {
+            if (skill.skillData != null && skill.skillData.element == element)
+            {
+                return skill;
+            }
+        }
+        return null;
     }
 
     public void HideUpgradePanel()
@@ -107,24 +164,32 @@ public class UpgradeManager : MonoBehaviour
         }
 
         SkillData selectedData = currentChoices[index];
+        Skill existingSkill = FindExistingSkill(player, selectedData.element);
 
-        switch (selectedData.element)
+        if (existingSkill != null)
         {
-            case ElementType.Fire:
-                FireballSkill fire = player.gameObject.AddComponent<FireballSkill>();
-                fire.Initialize(selectedData);
-                autoAttack.activeSkills.Add(fire);
-                break;
-            case ElementType.Ice:
-                IceBoltSkill ice = player.gameObject.AddComponent<IceBoltSkill>();
-                ice.Initialize(selectedData);
-                autoAttack.activeSkills.Add(ice);
-                break;
-            case ElementType.Lightning:
-                LightningBoltSkill lightning = player.gameObject.AddComponent<LightningBoltSkill>();
-                lightning.Initialize(selectedData);
-                autoAttack.activeSkills.Add(lightning);
-                break;
+            existingSkill.Upgrade();
+        }
+        else
+        {
+            switch (selectedData.element)
+            {
+                case ElementType.Fire:
+                    FireballSkill fire = player.gameObject.AddComponent<FireballSkill>();
+                    fire.Initialize(selectedData);
+                    autoAttack.activeSkills.Add(fire);
+                    break;
+                case ElementType.Ice:
+                    IceBoltSkill ice = player.gameObject.AddComponent<IceBoltSkill>();
+                    ice.Initialize(selectedData);
+                    autoAttack.activeSkills.Add(ice);
+                    break;
+                case ElementType.Lightning:
+                    LightningBoltSkill lightning = player.gameObject.AddComponent<LightningBoltSkill>();
+                    lightning.Initialize(selectedData);
+                    autoAttack.activeSkills.Add(lightning);
+                    break;
+            }
         }
 
         HideUpgradePanel();

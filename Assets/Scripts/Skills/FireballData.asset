@@ -24,3 +24,45 @@ MonoBehaviour:
   slowDuration: 0
   chainCount: 0
   chainRange: 10
+  upgradeSteps:
+  - description: "\u4F24\u5BB3 +50%"
+    damageMultiplier: 1.5
+    cooldownMultiplier: 1
+    slowAmount: 0
+    burnDamagePerSec: 0
+    burnDuration: 0
+    pierceCount: 0
+    chainCountBonus: 0
+    areaRadius: 0
+    healOnKill: 0
+  - description: "\u51FB\u4E2D\u540E\u707C\u70E7\u5730\u9762\uFF0C\u6BCF\u79D2 0.5
+      \u4F24\u5BB3\uFF0C\u6301\u7EED 2 \u79D2"
+    damageMultiplier: 1
+    cooldownMultiplier: 1
+    slowAmount: 0
+    burnDamagePerSec: 0.5
+    burnDuration: 2
+    pierceCount: 0
+    chainCountBonus: 0
+    areaRadius: 1.5
+    healOnKill: 0
+  - description: "\u51B7\u5374 -20%"
+    damageMultiplier: 1
+    cooldownMultiplier: 0.8
+    slowAmount: 0
+    burnDamagePerSec: 0.5
+    burnDuration: 2
+    pierceCount: 0
+    chainCountBonus: 0
+    areaRadius: 1.5
+    healOnKill: 0
+  - description: "\u51FB\u6740\u71C3\u70E7\u654C\u4EBA\u56DE\u590D 1 \u751F\u547D"
+    damageMultiplier: 1
+    cooldownMultiplier: 1
+    slowAmount: 0
+    burnDamagePerSec: 0.5
+    burnDuration: 2
+    pierceCount: 0
+    chainCountBonus: 0
+    areaRadius: 1.5
+    healOnKill: 1
