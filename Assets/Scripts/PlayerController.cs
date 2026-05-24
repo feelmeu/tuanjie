@@ -13,6 +13,10 @@ public class PlayerController : MonoBehaviour
     [Header("Health")]
     [SerializeField] int maxHealth = 10;
 
+    [Header("Experience")]
+    [SerializeField] int maxExperience = 100;
+    [SerializeField] int currentExperience = 0;
+
     [Header("Obstacle Avoidance")]
     [SerializeField] float obstacleCheckRadius = 0.3f;
     [SerializeField] LayerMask obstacleLayerMask;
@@ -25,6 +29,8 @@ public class PlayerController : MonoBehaviour
 
     public int CurrentHealth => _currentHealth;
     public int MaxHealth => maxHealth;
+    public int CurrentExperience => currentExperience;
+    public int MaxExperience => maxExperience;
 
     void Awake()
     {
@@ -132,6 +138,17 @@ public class PlayerController : MonoBehaviour
         Vector3 finalPos = _previousPosition;
         finalPos.y = originalY;
         transform.position = finalPos;
+    }
+
+    public void GainExperience(int amount)
+    {
+        currentExperience += amount;
+        Debug.Log($"经验 +{amount}，当前 {currentExperience}/{maxExperience}");
+        if (currentExperience >= maxExperience)
+        {
+            Debug.Log("升级！");
+            currentExperience -= maxExperience;
+        }
     }
 
     public void TakeDamage(int amount)

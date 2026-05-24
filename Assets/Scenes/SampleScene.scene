@@ -2600,6 +2600,8 @@ MonoBehaviour:
   moveSpeed: 5
   rotationSpeed: 10
   maxHealth: 10
+  maxExperience: 100
+  currentExperience: 0
   obstacleCheckRadius: 0.3
   obstacleLayerMask:
     serializedVersion: 2

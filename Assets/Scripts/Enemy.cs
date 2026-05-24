@@ -247,6 +247,16 @@ public class Enemy : MonoBehaviour
         SetMaterialColor(_originalColor);
 
         if (PoolManager.Instance != null)
+        {
+            ExperienceOrb orb = PoolManager.Instance.ExperienceOrbPool.Get();
+            if (orb != null)
+            {
+                orb.transform.position = transform.position;
+                orb.gameObject.SetActive(true);
+            }
+        }
+
+        if (PoolManager.Instance != null)
             PoolManager.Instance.EnemyPool.Return(this);
         else
             gameObject.SetActive(false);
