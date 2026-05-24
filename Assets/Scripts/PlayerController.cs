@@ -24,12 +24,10 @@ public class PlayerController : MonoBehaviour
 
     // ==================== 经验系统相关字段 ====================
     [Header("Experience")]
-    // 基础最大经验值（第一级升级所需经验）
-    [SerializeField] int baseMaxExperience = 100;
-    // 经验增长倍率（每级所需经验的增长系数，1.2表示每级多20%）
-    [SerializeField] float experienceGrowthRate = 1.2f;
-    // 当前等级所需的最大经验值（会随升级增长）
-    int maxExperience;
+    // 等级进度数据 ScriptableObject 引用
+    public LevelProgressionData levelProgressionData;
+    // 当前等级所需的最大经验值（运行时从 levelProgressionData 获取）
+    int currentMaxExperience;
     // 当前已获得的经验值
     [SerializeField] int currentExperience = 0;
 
@@ -58,7 +56,7 @@ public class PlayerController : MonoBehaviour
     // 当前经验值属性（只读）
     public int CurrentExperience => currentExperience;
     // 当前等级最大经验属性（只读）
-    public int MaxExperience => maxExperience;
+    public int MaxExperience => currentMaxExperience;
     // 玩家等级属性（可读，内部可写）
     public int PlayerLevel { get; private set; } = 1;
 
@@ -77,8 +75,16 @@ public class PlayerController : MonoBehaviour
         _controller.center = Vector3.zero;
         // 初始化当前生命值为最大生命值
         _currentHealth = maxHealth;
-        // 初始化当前最大经验值为基础最大经验值
-        maxExperience = baseMaxExperience;
+        // 根据等级进度数据初始化当前最大经验值
+        if (levelProgressionData != null && levelProgressionData.experienceRequired != null &&
+            PlayerLevel - 1 < levelProgressionData.experienceRequired.Length)
+        {
+            currentMaxExperience = levelProgressionData.experienceRequired[PlayerLevel - 1];
+        }
+        else
+        {
+            currentMaxExperience = 100;
+        }
 
         // 设置玩家初始高度为1米（避免角色陷入地面）
         Vector3 pos = transform.position;
@@ -264,18 +270,26 @@ public class PlayerController : MonoBehaviour
         // 添加经验值
         currentExperience += amount;
         // 输出调试信息
-        Debug.Log($"经验 +{amount}，当前 {currentExperience}/{maxExperience}");
+        Debug.Log($"经验 +{amount}，当前 {currentExperience}/{currentMaxExperience}");
 
         // 循环检查是否可以升级（支持连续升级，经验溢出时可能一次升多级）
-        while (currentExperience >= maxExperience)
+        while (currentExperience >= currentMaxExperience)
         {
             Debug.Log("升级！");
             // 扣除升级所需经验（保留溢出经验用于下一级）
-            currentExperience -= maxExperience;
-            // 计算下一级所需经验（乘以增长倍率并取整）
-            maxExperience = Mathf.RoundToInt(maxExperience * experienceGrowthRate);
+            currentExperience -= currentMaxExperience;
             // 玩家等级提升
             PlayerLevel++;
+            // 根据新的玩家等级重新计算所需经验
+            if (levelProgressionData != null && levelProgressionData.experienceRequired != null &&
+                PlayerLevel - 1 < levelProgressionData.experienceRequired.Length)
+            {
+                currentMaxExperience = levelProgressionData.experienceRequired[PlayerLevel - 1];
+            }
+            else
+            {
+                currentMaxExperience = 100;
+            }
             // 显示升级面板（让玩家选择新技能或升级现有技能）
             if (UpgradeManager.Instance != null)
                 UpgradeManager.Instance.ShowUpgradePanel();
