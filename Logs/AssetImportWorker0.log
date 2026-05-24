@@ -3020,3 +3020,360 @@ Received Import Request.
   artifactKey: Guid(eb18902bfb8122d42b58ad39685e0af2) Importer(PreviewImporter)
 Start importing Assets/Scripts/Skills/SkillData.cs using Guid(eb18902bfb8122d42b58ad39685e0af2) Importer(PreviewImporter)  -> (artifact id: 'd0d07d31a2058d99fe66bded150eb5f0') in 0.000604 seconds
 Number of asset objects unloaded after import = 0
+========================================================================
+Received Prepare
+Default GameObject Tag: Player already registered
+Caller must complete domain reload
+Begin MonoManager ReloadAssembly
+[NWB] Server stopped before assembly reload
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+UnityTcp.Editor.Native.NativeWindowBridgeHost:OnBeforeAssemblyReload () (at ./Library/PackageCache/cn.tuanjie.codely.bridge@1.0.52/Editor/Bridge/Native/NativeWindowBridgeHost.cs:93)
+UnityEditor.AssemblyReloadEvents:OnBeforeAssemblyReload ()
+
+(Filename: ./Library/PackageCache/cn.tuanjie.codely.bridge@1.0.52/Editor/Bridge/Native/NativeWindowBridgeHost.cs Line: 93)
+
+Symbol file LoadedFromMemory is not a mono symbol file
+- Loaded All Assemblies, in  0.516 seconds
+Native extension for WindowsStandalone target not found
+Native extension for WeixinMiniGame target not found
+Native extension for Android target not found
+Native extension for WebGL target not found
+Mono: successfully reloaded assembly
+- Finished resetting the current domain, in  1.004 seconds
+Domain Reload Profiling: 1519ms
+	BeginReloadAssembly (139ms)
+		ExecutionOrderSort (0ms)
+		DisableScriptedObjects (5ms)
+		BackupInstance (0ms)
+		ReleaseScriptingObjects (0ms)
+		CreateAndSetChildDomain (37ms)
+	RebuildCommonClasses (30ms)
+	RebuildNativeTypeToScriptingClass (11ms)
+	initialDomainReloadingComplete (30ms)
+	LoadAllAssembliesAndSetupDomain (304ms)
+		LoadAssemblies (317ms)
+		RebuildTransferFunctionScriptingTraits (0ms)
+		AnalyzeDomain (55ms)
+			TypeCache.Refresh (16ms)
+				TypeCache.ScanAssembly (1ms)
+			ScanForSourceGeneratedMonoScriptInfo (27ms)
+			ResolveRequiredComponents (8ms)
+	FinalizeReload (1005ms)
+		ReleaseScriptCaches (0ms)
+		RebuildScriptCaches (0ms)
+		SetupLoadedEditorAssemblies (512ms)
+			LogAssemblyErrors (0ms)
+			InitializePlatformSupportModulesInManaged (18ms)
+			SetLoadedEditorAssemblies (3ms)
+			RefreshPlugins (0ms)
+			BeforeProcessingInitializeOnLoad (66ms)
+			ProcessInitializeOnLoadAttributes (371ms)
+			ProcessInitializeOnLoadMethodAttributes (49ms)
+			AfterProcessingInitializeOnLoad (5ms)
+			EditorAssembliesLoaded (0ms)
+		ExecutionOrderSort2 (0ms)
+		AwakeInstancesAfterBackupRestoration (15ms)
+Refreshing native plugins compatible for Editor in 9.53 ms, found 11 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Unloading 6280 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 50 unused Assets / (1.6 MB). Loaded Objects now: 7396.
+Memory consumption went from 196.7 MB to 195.1 MB.
+Total: 4.645600 ms (FindLiveObjects: 0.443000 ms CreateObjectMapping: 0.354800 ms MarkObjects: 3.518100 ms  DeleteObjects: 0.328900 ms)
+
+AssetImportParameters requested are different than current active one (requested -> active):
+  custom:scripting/monoscript/fileName/UploadConfigWindow.cs: 79bc4451f144f644023dddd5c6747681 -> 
+  custom:scripting/monoscript/fileName/HUDController.cs: 0dde86f61b11c896d85570ab75cebbb8 -> 
+  custom:container-demuxer-ogg: 62fdf1f143b41e24485cea50d1cbac27 -> 
+  custom:scripting/monoscript/fileName/UnityConnectSession.cs: 9970974534d4023684b4a66e95d8817a -> 868bf11c42df327716852715b62ccbf4
+  custom:framework-win-MediaFoundation: 216162199b28c13a410421893ffa2e32 -> 
+  custom:scripting/monoscript/fileName/FeatureCheck.cs: 0ca7abc6a3172dfe3c888b4d7a3d9e66 -> 
+  custom:scripting/monoscript/fileName/TuanjieWXUploaderAnalytics.cs: 2164c2eef92703ea7deedb600b74febe -> 
+  custom:container-muxer-webm: aa71ff27fc2769a1b78a27578f13a17b -> 
+  custom:video-decoder-webm-vp8: 9c59270c3fd7afecdb556c50c9e8de78 -> 
+  custom:scripting/monoscript/fileName/FileUploader.cs: 8747153dc3706812f17f49cabc12ec88 -> 
+  custom:SearchIndexIgnoredProperties: e643bd26f0fe6173181afceb89e7c659 -> 
+  custom:AudioImporter_EditorPlatform: d09bf68614088b80899f8185d706f6e7 -> 
+  custom:scripting/monoscript/fileName/MiniHostConverter.cs: dde6f9d1f7b1d415c0a57d7a53962c07 -> 
+  custom:audio-decoder-ogg-vorbis: bf7c407c2cedff20999df2af8eb42d56 -> 
+  custom:audio-encoder-webm-vorbis: bf7c407c2cedff20999df2af8eb42d56 -> 
+  custom:scripting/monoscript/fileName/CoroutineRunner.cs: 32142fd9e501bf3da9113aae2d658ff5 -> 06bef19f6905915189ed09a2db9f2885
+  custom:scripting/monoscript/fileName/CodeGenLogger.cs: 9db6448293ac8574e5c3df1527c8c2cd -> 
+  custom:scripting/precompiled-assembly-types:Assembly-CSharp: 2e28c22e3eb3f172208a910b159985a6 -> 19ac374aff4e6639a522cf2fb6a8a39a
+  custom:scripting/monoscript/fileName/CopyDummyOnLoad.cs: bd4b484602b43c71ecfe66d54879685d -> 
+  custom:video-codec-MediaFoundation-h265: 746d11721c4dcdbdad8f713fa42b33f4 -> 
+  custom:video-decoder-ogg-theora: a1e56fd34408186e4bbccfd4996cb3dc -> 
+  custom:CustomObjectIndexerAttribute: f1b99f4b41accd8c7519ffbcf00fecd9 -> 
+  custom:container-demuxer-webm: 4f35f7cbe854078d1ac9338744f61a02 -> 
+  custom:scripting/monoscript/fileName/UploadPreprocessor.cs: 70edb019dcbf94161fd0188af44c11d2 -> 
+  custom:scripting/monoscript/fileName/UploadConfig.cs: ad0b1de0e2a63507fe6ed51ac54f4269 -> 
+  custom:scripting/monoscript/fileName/VirtualJoystick.cs: 94ffef844059dcccd46e8c63c95eb7d8 -> 
+  custom:scripting/monoscript/fileName/WebAES.cs: ac9823f62159afd1907c704a7b80bbb7 -> 
+  custom:scripting/monoscript/fileName/WebRequestUtils.cs: 241709e0da4ac5e61085d2df700f2f87 -> 
+  custom:scripting/monoscript/fileName/CheckFeatureSupportedAPI.cs: e48128473ce214014d430b2ba75ce598 -> 
+  custom:scripting/monoscript/fileName/UploadWindow.cs: 1c405acbf64129e05cbca3ff6fda7d5e -> 
+  custom:video-encoder-webm-vp8: eb34c28f22e8b96e1ab97ce403110664 -> 
+  custom:scripting/monoscript/fileName/LevelProgressionData.cs: 7506b0a8021205b48bbaae1692b7c32c -> 
+  custom:scripting/monoscript/fileName/WebMD5.cs: 7eed8a321c15806b80f65925fa294199 -> 
+  custom:scripting/monoscript/fileName/AssemblyILPostProcessor.cs: 646fd538294b2224383e70481deece89 -> 
+  custom:scripting/monoscript/fileName/ExportDoneCallbacks.cs: eb58bf0e8c42d6fa67f3415d9234490b -> 
+  custom:scripting/precompiled-assembly-types:endel.nativewebsocket:  -> a7dd3be65d7fd3710b64765c48c5563a
+  custom:scripting/precompiled-assembly-types:Unity.UOS.Encrypt:  -> 305a9e53055d1e867080991f362c0c24
+  custom:scripting/monoscript/fileName/InsightSDK.cs:  -> 9dd7317fba014ebb58fa5794cc552487
+  custom:scripting/precompiled-assembly-types:wx-runtime-editor:  -> c7efa4798064806355cd718080111592
+  custom:scripting/precompiled-assembly-types:wx-perf:  -> 10f6343b5d2fea4a0b120e995aa4d89e
+  custom:scripting/precompiled-assembly-types:Wx:  -> 500d4a7519fe5358fe231a959d63c3f2
+  custom:scripting/precompiled-assembly-types:LitJson:  -> 0035edd637b8b10d5a1646f724df1ad8
+  custom:scripting/precompiled-assembly-types:WxEditor:  -> 771565ea28e97e38b0a8f074c9b2998f
+  custom:scripting/precompiled-assembly-types:Unity.FontABTool:  -> ec37e9b8109ed5c218426a4fa6050e5b
+  custom:scripting/precompiled-assembly-types:Unity.UOS.Launcher.Editor:  -> 8e814240cd7426124a3b568327211836
+  custom:scripting/precompiled-assembly-types:Google.Protobuf:  -> 8a6a1dc84c5f4176a9d2f6364de11102
+  custom:scripting/precompiled-assembly-types:wx-editor:  -> cb7d18fe491a7b9110870a2690a8c1c3
+  custom:scripting/precompiled-assembly-types:Unity.UOS.Common:  -> 8bdc78d7e4c6d53e1cf7eec35041bf57
+========================================================================
+Received Import Request.
+  Time since last request: 139.798890 seconds.
+  path: Assets/Scripts/Levels
+  artifactKey: Guid(f17036eb4554ccd41999a9c6d5c3bbae) Importer(PreviewImporter)
+Start importing Assets/Scripts/Levels using Guid(f17036eb4554ccd41999a9c6d5c3bbae) Importer(PreviewImporter)  -> (artifact id: 'a4eebc4bd93b65c8efafe08ff059a78c') in 0.005117 seconds
+Number of asset objects unloaded after import = 0
+========================================================================
+Received Import Request.
+  Time since last request: 7.810372 seconds.
+  path: Assets/Scripts/Levels/New Level Progression Data.asset
+  artifactKey: Guid(eeaf44755b358ac4cafa22ee3c50b29a) Importer(PreviewImporter)
+Start importing Assets/Scripts/Levels/New Level Progression Data.asset using Guid(eeaf44755b358ac4cafa22ee3c50b29a) Importer(PreviewImporter)  -> (artifact id: '84096fcaed0f0e2d7018254d19979b0d') in 0.020383 seconds
+Number of asset objects unloaded after import = 1
+========================================================================
+Received Import Request.
+  Time since last request: 2.844903 seconds.
+  path: Assets/Scripts/Levels/LevelProgressionData.asset
+  artifactKey: Guid(eeaf44755b358ac4cafa22ee3c50b29a) Importer(PreviewImporter)
+Start importing Assets/Scripts/Levels/LevelProgressionData.asset using Guid(eeaf44755b358ac4cafa22ee3c50b29a) Importer(PreviewImporter)  -> (artifact id: '358103f13b8ff197ed4a13495520aecc') in 0.001179 seconds
+Number of asset objects unloaded after import = 1
+========================================================================
+Received Prepare
+Default GameObject Tag: Player already registered
+Caller must complete domain reload
+Begin MonoManager ReloadAssembly
+[NWB] Server stopped before assembly reload
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+UnityTcp.Editor.Native.NativeWindowBridgeHost:OnBeforeAssemblyReload () (at ./Library/PackageCache/cn.tuanjie.codely.bridge@1.0.52/Editor/Bridge/Native/NativeWindowBridgeHost.cs:93)
+UnityEditor.AssemblyReloadEvents:OnBeforeAssemblyReload ()
+
+(Filename: ./Library/PackageCache/cn.tuanjie.codely.bridge@1.0.52/Editor/Bridge/Native/NativeWindowBridgeHost.cs Line: 93)
+
+Symbol file LoadedFromMemory is not a mono symbol file
+- Loaded All Assemblies, in  0.509 seconds
+Native extension for WindowsStandalone target not found
+Native extension for WeixinMiniGame target not found
+Native extension for Android target not found
+Native extension for WebGL target not found
+Mono: successfully reloaded assembly
+- Finished resetting the current domain, in  0.929 seconds
+Domain Reload Profiling: 1436ms
+	BeginReloadAssembly (143ms)
+		ExecutionOrderSort (0ms)
+		DisableScriptedObjects (3ms)
+		BackupInstance (0ms)
+		ReleaseScriptingObjects (0ms)
+		CreateAndSetChildDomain (37ms)
+	RebuildCommonClasses (35ms)
+	RebuildNativeTypeToScriptingClass (12ms)
+	initialDomainReloadingComplete (28ms)
+	LoadAllAssembliesAndSetupDomain (289ms)
+		LoadAssemblies (306ms)
+		RebuildTransferFunctionScriptingTraits (0ms)
+		AnalyzeDomain (51ms)
+			TypeCache.Refresh (13ms)
+				TypeCache.ScanAssembly (0ms)
+			ScanForSourceGeneratedMonoScriptInfo (26ms)
+			ResolveRequiredComponents (9ms)
+	FinalizeReload (930ms)
+		ReleaseScriptCaches (0ms)
+		RebuildScriptCaches (0ms)
+		SetupLoadedEditorAssemblies (470ms)
+			LogAssemblyErrors (0ms)
+			InitializePlatformSupportModulesInManaged (17ms)
+			SetLoadedEditorAssemblies (3ms)
+			RefreshPlugins (0ms)
+			BeforeProcessingInitializeOnLoad (65ms)
+			ProcessInitializeOnLoadAttributes (341ms)
+			ProcessInitializeOnLoadMethodAttributes (41ms)
+			AfterProcessingInitializeOnLoad (4ms)
+			EditorAssembliesLoaded (0ms)
+		ExecutionOrderSort2 (0ms)
+		AwakeInstancesAfterBackupRestoration (13ms)
+Refreshing native plugins compatible for Editor in 9.95 ms, found 11 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Unloading 6280 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 50 unused Assets / (1.6 MB). Loaded Objects now: 7402.
+Memory consumption went from 196.9 MB to 195.3 MB.
+Total: 4.350300 ms (FindLiveObjects: 0.487400 ms CreateObjectMapping: 0.229300 ms MarkObjects: 3.296500 ms  DeleteObjects: 0.336200 ms)
+
+AssetImportParameters requested are different than current active one (requested -> active):
+  custom:scripting/monoscript/fileName/UploadConfigWindow.cs: 79bc4451f144f644023dddd5c6747681 -> 
+  custom:scripting/monoscript/fileName/HUDController.cs: 0dde86f61b11c896d85570ab75cebbb8 -> 
+  custom:container-demuxer-ogg: 62fdf1f143b41e24485cea50d1cbac27 -> 
+  custom:scripting/monoscript/fileName/UnityConnectSession.cs: 9970974534d4023684b4a66e95d8817a -> 868bf11c42df327716852715b62ccbf4
+  custom:framework-win-MediaFoundation: 216162199b28c13a410421893ffa2e32 -> 
+  custom:scripting/monoscript/fileName/FeatureCheck.cs: 0ca7abc6a3172dfe3c888b4d7a3d9e66 -> 
+  custom:scripting/monoscript/fileName/TuanjieWXUploaderAnalytics.cs: 2164c2eef92703ea7deedb600b74febe -> 
+  custom:container-muxer-webm: aa71ff27fc2769a1b78a27578f13a17b -> 
+  custom:video-decoder-webm-vp8: 9c59270c3fd7afecdb556c50c9e8de78 -> 
+  custom:scripting/monoscript/fileName/FileUploader.cs: 8747153dc3706812f17f49cabc12ec88 -> 
+  custom:SearchIndexIgnoredProperties: e643bd26f0fe6173181afceb89e7c659 -> 
+  custom:AudioImporter_EditorPlatform: d09bf68614088b80899f8185d706f6e7 -> 
+  custom:scripting/monoscript/fileName/MiniHostConverter.cs: dde6f9d1f7b1d415c0a57d7a53962c07 -> 
+  custom:audio-decoder-ogg-vorbis: bf7c407c2cedff20999df2af8eb42d56 -> 
+  custom:audio-encoder-webm-vorbis: bf7c407c2cedff20999df2af8eb42d56 -> 
+  custom:scripting/monoscript/fileName/CoroutineRunner.cs: 32142fd9e501bf3da9113aae2d658ff5 -> 06bef19f6905915189ed09a2db9f2885
+  custom:scripting/monoscript/fileName/CodeGenLogger.cs: 9db6448293ac8574e5c3df1527c8c2cd -> 
+  custom:scripting/precompiled-assembly-types:Assembly-CSharp: 2e28c22e3eb3f172208a910b159985a6 -> 19ac374aff4e6639a522cf2fb6a8a39a
+  custom:scripting/monoscript/fileName/CopyDummyOnLoad.cs: bd4b484602b43c71ecfe66d54879685d -> 
+  custom:video-codec-MediaFoundation-h265: 746d11721c4dcdbdad8f713fa42b33f4 -> 
+  custom:video-decoder-ogg-theora: a1e56fd34408186e4bbccfd4996cb3dc -> 
+  custom:CustomObjectIndexerAttribute: f1b99f4b41accd8c7519ffbcf00fecd9 -> 
+  custom:container-demuxer-webm: 4f35f7cbe854078d1ac9338744f61a02 -> 
+  custom:scripting/monoscript/fileName/UploadPreprocessor.cs: 70edb019dcbf94161fd0188af44c11d2 -> 
+  custom:scripting/monoscript/fileName/UploadConfig.cs: ad0b1de0e2a63507fe6ed51ac54f4269 -> 
+  custom:scripting/monoscript/fileName/VirtualJoystick.cs: 94ffef844059dcccd46e8c63c95eb7d8 -> 
+  custom:scripting/monoscript/fileName/WebAES.cs: ac9823f62159afd1907c704a7b80bbb7 -> 
+  custom:scripting/monoscript/fileName/WebRequestUtils.cs: 241709e0da4ac5e61085d2df700f2f87 -> 
+  custom:scripting/monoscript/fileName/CheckFeatureSupportedAPI.cs: e48128473ce214014d430b2ba75ce598 -> 
+  custom:scripting/monoscript/fileName/UploadWindow.cs: 1c405acbf64129e05cbca3ff6fda7d5e -> 
+  custom:video-encoder-webm-vp8: eb34c28f22e8b96e1ab97ce403110664 -> 
+  custom:scripting/monoscript/fileName/LevelProgressionData.cs: 7506b0a8021205b48bbaae1692b7c32c -> 
+  custom:scripting/monoscript/fileName/WebMD5.cs: 7eed8a321c15806b80f65925fa294199 -> 
+  custom:scripting/monoscript/fileName/AssemblyILPostProcessor.cs: 646fd538294b2224383e70481deece89 -> 
+  custom:scripting/monoscript/fileName/ExportDoneCallbacks.cs: eb58bf0e8c42d6fa67f3415d9234490b -> 
+  custom:scripting/precompiled-assembly-types:endel.nativewebsocket:  -> a7dd3be65d7fd3710b64765c48c5563a
+  custom:scripting/precompiled-assembly-types:Unity.UOS.Encrypt:  -> 305a9e53055d1e867080991f362c0c24
+  custom:scripting/monoscript/fileName/InsightSDK.cs:  -> 9dd7317fba014ebb58fa5794cc552487
+  custom:scripting/precompiled-assembly-types:wx-runtime-editor:  -> c7efa4798064806355cd718080111592
+  custom:scripting/precompiled-assembly-types:wx-perf:  -> 10f6343b5d2fea4a0b120e995aa4d89e
+  custom:scripting/precompiled-assembly-types:Wx:  -> 500d4a7519fe5358fe231a959d63c3f2
+  custom:scripting/precompiled-assembly-types:LitJson:  -> 0035edd637b8b10d5a1646f724df1ad8
+  custom:scripting/precompiled-assembly-types:WxEditor:  -> 771565ea28e97e38b0a8f074c9b2998f
+  custom:scripting/precompiled-assembly-types:Unity.FontABTool:  -> ec37e9b8109ed5c218426a4fa6050e5b
+  custom:scripting/precompiled-assembly-types:Unity.UOS.Launcher.Editor:  -> 8e814240cd7426124a3b568327211836
+  custom:scripting/precompiled-assembly-types:Google.Protobuf:  -> 8a6a1dc84c5f4176a9d2f6364de11102
+  custom:scripting/precompiled-assembly-types:wx-editor:  -> cb7d18fe491a7b9110870a2690a8c1c3
+  custom:scripting/precompiled-assembly-types:Unity.UOS.Common:  -> 8bdc78d7e4c6d53e1cf7eec35041bf57
+========================================================================
+Received Prepare
+Default GameObject Tag: Player already registered
+Caller must complete domain reload
+Begin MonoManager ReloadAssembly
+[NWB] Server stopped before assembly reload
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+UnityTcp.Editor.Native.NativeWindowBridgeHost:OnBeforeAssemblyReload () (at ./Library/PackageCache/cn.tuanjie.codely.bridge@1.0.52/Editor/Bridge/Native/NativeWindowBridgeHost.cs:93)
+UnityEditor.AssemblyReloadEvents:OnBeforeAssemblyReload ()
+
+(Filename: ./Library/PackageCache/cn.tuanjie.codely.bridge@1.0.52/Editor/Bridge/Native/NativeWindowBridgeHost.cs Line: 93)
+
+Symbol file LoadedFromMemory is not a mono symbol file
+- Loaded All Assemblies, in  0.474 seconds
+Native extension for WindowsStandalone target not found
+Native extension for WeixinMiniGame target not found
+Native extension for Android target not found
+Native extension for WebGL target not found
+Mono: successfully reloaded assembly
+- Finished resetting the current domain, in  0.972 seconds
+Domain Reload Profiling: 1444ms
+	BeginReloadAssembly (141ms)
+		ExecutionOrderSort (0ms)
+		DisableScriptedObjects (3ms)
+		BackupInstance (0ms)
+		ReleaseScriptingObjects (0ms)
+		CreateAndSetChildDomain (38ms)
+	RebuildCommonClasses (29ms)
+	RebuildNativeTypeToScriptingClass (13ms)
+	initialDomainReloadingComplete (32ms)
+	LoadAllAssembliesAndSetupDomain (256ms)
+		LoadAssemblies (300ms)
+		RebuildTransferFunctionScriptingTraits (0ms)
+		AnalyzeDomain (26ms)
+			TypeCache.Refresh (10ms)
+				TypeCache.ScanAssembly (0ms)
+			ScanForSourceGeneratedMonoScriptInfo (0ms)
+			ResolveRequiredComponents (11ms)
+	FinalizeReload (973ms)
+		ReleaseScriptCaches (0ms)
+		RebuildScriptCaches (0ms)
+		SetupLoadedEditorAssemblies (491ms)
+			LogAssemblyErrors (0ms)
+			InitializePlatformSupportModulesInManaged (18ms)
+			SetLoadedEditorAssemblies (3ms)
+			RefreshPlugins (0ms)
+			BeforeProcessingInitializeOnLoad (65ms)
+			ProcessInitializeOnLoadAttributes (357ms)
+			ProcessInitializeOnLoadMethodAttributes (43ms)
+			AfterProcessingInitializeOnLoad (4ms)
+			EditorAssembliesLoaded (0ms)
+		ExecutionOrderSort2 (0ms)
+		AwakeInstancesAfterBackupRestoration (13ms)
+Refreshing native plugins compatible for Editor in 12.43 ms, found 11 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Unloading 6280 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 50 unused Assets / (1.6 MB). Loaded Objects now: 7408.
+Memory consumption went from 197.0 MB to 195.4 MB.
+Total: 4.938000 ms (FindLiveObjects: 0.827800 ms CreateObjectMapping: 0.254000 ms MarkObjects: 3.479000 ms  DeleteObjects: 0.376200 ms)
+
+AssetImportParameters requested are different than current active one (requested -> active):
+  custom:scripting/monoscript/fileName/UploadConfigWindow.cs: 79bc4451f144f644023dddd5c6747681 -> 
+  custom:scripting/monoscript/fileName/HUDController.cs: 0dde86f61b11c896d85570ab75cebbb8 -> 
+  custom:container-demuxer-ogg: 62fdf1f143b41e24485cea50d1cbac27 -> 
+  custom:scripting/monoscript/fileName/UnityConnectSession.cs: 9970974534d4023684b4a66e95d8817a -> 868bf11c42df327716852715b62ccbf4
+  custom:framework-win-MediaFoundation: 216162199b28c13a410421893ffa2e32 -> 
+  custom:scripting/monoscript/fileName/FeatureCheck.cs: 0ca7abc6a3172dfe3c888b4d7a3d9e66 -> 
+  custom:scripting/monoscript/fileName/TuanjieWXUploaderAnalytics.cs: 2164c2eef92703ea7deedb600b74febe -> 
+  custom:container-muxer-webm: aa71ff27fc2769a1b78a27578f13a17b -> 
+  custom:video-decoder-webm-vp8: 9c59270c3fd7afecdb556c50c9e8de78 -> 
+  custom:scripting/monoscript/fileName/FileUploader.cs: 8747153dc3706812f17f49cabc12ec88 -> 
+  custom:SearchIndexIgnoredProperties: e643bd26f0fe6173181afceb89e7c659 -> 
+  custom:AudioImporter_EditorPlatform: d09bf68614088b80899f8185d706f6e7 -> 
+  custom:scripting/monoscript/fileName/MiniHostConverter.cs: dde6f9d1f7b1d415c0a57d7a53962c07 -> 
+  custom:audio-decoder-ogg-vorbis: bf7c407c2cedff20999df2af8eb42d56 -> 
+  custom:audio-encoder-webm-vorbis: bf7c407c2cedff20999df2af8eb42d56 -> 
+  custom:scripting/monoscript/fileName/CoroutineRunner.cs: 32142fd9e501bf3da9113aae2d658ff5 -> 06bef19f6905915189ed09a2db9f2885
+  custom:scripting/monoscript/fileName/CodeGenLogger.cs: 9db6448293ac8574e5c3df1527c8c2cd -> 
+  custom:scripting/precompiled-assembly-types:Assembly-CSharp: 2e28c22e3eb3f172208a910b159985a6 -> 19ac374aff4e6639a522cf2fb6a8a39a
+  custom:scripting/monoscript/fileName/CopyDummyOnLoad.cs: bd4b484602b43c71ecfe66d54879685d -> 
+  custom:video-codec-MediaFoundation-h265: 746d11721c4dcdbdad8f713fa42b33f4 -> 
+  custom:video-decoder-ogg-theora: a1e56fd34408186e4bbccfd4996cb3dc -> 
+  custom:CustomObjectIndexerAttribute: f1b99f4b41accd8c7519ffbcf00fecd9 -> 
+  custom:container-demuxer-webm: 4f35f7cbe854078d1ac9338744f61a02 -> 
+  custom:scripting/monoscript/fileName/UploadPreprocessor.cs: 70edb019dcbf94161fd0188af44c11d2 -> 
+  custom:scripting/monoscript/fileName/UploadConfig.cs: ad0b1de0e2a63507fe6ed51ac54f4269 -> 
+  custom:scripting/monoscript/fileName/VirtualJoystick.cs: 94ffef844059dcccd46e8c63c95eb7d8 -> 
+  custom:scripting/monoscript/fileName/WebAES.cs: ac9823f62159afd1907c704a7b80bbb7 -> 
+  custom:scripting/monoscript/fileName/WebRequestUtils.cs: 241709e0da4ac5e61085d2df700f2f87 -> 
+  custom:scripting/monoscript/fileName/CheckFeatureSupportedAPI.cs: e48128473ce214014d430b2ba75ce598 -> 
+  custom:scripting/monoscript/fileName/UploadWindow.cs: 1c405acbf64129e05cbca3ff6fda7d5e -> 
+  custom:video-encoder-webm-vp8: eb34c28f22e8b96e1ab97ce403110664 -> 
+  custom:scripting/monoscript/fileName/LevelProgressionData.cs: 7506b0a8021205b48bbaae1692b7c32c -> 
+  custom:scripting/monoscript/fileName/WebMD5.cs: 7eed8a321c15806b80f65925fa294199 -> 
+  custom:scripting/monoscript/fileName/AssemblyILPostProcessor.cs: 646fd538294b2224383e70481deece89 -> 
+  custom:scripting/monoscript/fileName/ExportDoneCallbacks.cs: eb58bf0e8c42d6fa67f3415d9234490b -> 
+  custom:scripting/precompiled-assembly-types:endel.nativewebsocket:  -> a7dd3be65d7fd3710b64765c48c5563a
+  custom:scripting/precompiled-assembly-types:Unity.UOS.Encrypt:  -> 305a9e53055d1e867080991f362c0c24
+  custom:scripting/monoscript/fileName/InsightSDK.cs:  -> 9dd7317fba014ebb58fa5794cc552487
+  custom:scripting/precompiled-assembly-types:wx-runtime-editor:  -> c7efa4798064806355cd718080111592
+  custom:scripting/precompiled-assembly-types:wx-perf:  -> 10f6343b5d2fea4a0b120e995aa4d89e
+  custom:scripting/precompiled-assembly-types:Wx:  -> 500d4a7519fe5358fe231a959d63c3f2
+  custom:scripting/precompiled-assembly-types:LitJson:  -> 0035edd637b8b10d5a1646f724df1ad8
+  custom:scripting/precompiled-assembly-types:WxEditor:  -> 771565ea28e97e38b0a8f074c9b2998f
+  custom:scripting/precompiled-assembly-types:Unity.FontABTool:  -> ec37e9b8109ed5c218426a4fa6050e5b
+  custom:scripting/precompiled-assembly-types:Unity.UOS.Launcher.Editor:  -> 8e814240cd7426124a3b568327211836
+  custom:scripting/precompiled-assembly-types:Google.Protobuf:  -> 8a6a1dc84c5f4176a9d2f6364de11102
+  custom:scripting/precompiled-assembly-types:wx-editor:  -> cb7d18fe491a7b9110870a2690a8c1c3
+  custom:scripting/precompiled-assembly-types:Unity.UOS.Common:  -> 8bdc78d7e4c6d53e1cf7eec35041bf57
