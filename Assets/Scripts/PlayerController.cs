@@ -148,6 +148,9 @@ public class PlayerController : MonoBehaviour
         {
             Debug.Log("升级！");
             currentExperience -= maxExperience;
+            maxExperience = Mathf.RoundToInt(maxExperience * 1.2f);
+            if (UpgradeManager.Instance != null)
+                UpgradeManager.Instance.ShowUpgradePanel();
         }
     }
 
