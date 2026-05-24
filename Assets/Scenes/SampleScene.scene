@@ -2582,7 +2582,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   activeSkills:
-  - {fileID: 1543729504}
+  - {fileID: 1543729502}
   searchRadius: 16
   attackRange: 15
 --- !u!114 &1543729497

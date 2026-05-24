@@ -116,6 +116,7 @@ public class Projectile : MonoBehaviour
         {
             ReturnToPool();
             return;
+            
         }
     }
 
