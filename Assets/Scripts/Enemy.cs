@@ -296,7 +296,6 @@ public class Enemy : MonoBehaviour
     /// <param name="duration">燃烧持续时间（秒）</param>
     public void ApplyBurn(float damagePerSec, float duration)
     {
-        Debug.Log($"{gameObject.name} 受到燃烧伤害 {damagePerSec}，剩余血量 {_currentHealth}");
         // 如果已经有燃烧协程在运行，先停止它
         if (_burnCoroutine != null)
         {

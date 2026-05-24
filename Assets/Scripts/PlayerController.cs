@@ -296,13 +296,10 @@ public class PlayerController : MonoBehaviour
     {
         // 添加经验值
         currentExperience += amount;
-        // 输出调试信息
-        Debug.Log($"经验 +{amount}，当前 {currentExperience}/{currentMaxExperience}");
 
         // 循环检查是否可以升级（支持连续升级，经验溢出时可能一次升多级）
         while (currentExperience >= currentMaxExperience)
         {
-            Debug.Log("升级！");
             // 扣除升级所需经验（保留溢出经验用于下一级）
             currentExperience -= currentMaxExperience;
             // 玩家等级提升
@@ -344,8 +341,6 @@ public class PlayerController : MonoBehaviour
     {
         // 减少生命值
         _currentHealth -= amount;
-        // 输出调试信息
-        Debug.Log($"受到伤害 {amount}，剩余生命 {_currentHealth}");
         // 如果生命值小于等于 0，触发死亡
         if (_currentHealth <= 0)
             Die();
@@ -358,8 +353,6 @@ public class PlayerController : MonoBehaviour
     {
         // 禁用组件（停止 Update 执行）
         enabled = false;
-        // 输出调试信息
-        Debug.Log("Player defeated!");
         // TODO: 未来可扩展：播放死亡动画、显示游戏结束界面等
     }
 }

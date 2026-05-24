@@ -190,7 +190,6 @@ public class Projectile : MonoBehaviour
     /// </summary>
     void OnTriggerEnter(Collider other)
     {
-        Debug.Log("穿透剩余次数: " + _pierceCount);
         // 如果射弹未激活，直接返回
         if (!_active)
             return;

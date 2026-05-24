@@ -216,8 +216,6 @@ public class UpgradeManager : MonoBehaviour
     /// <param name="index">点击的按钮索引（0-2）</param>
     void OnSkillSelected(int index)
     {
-        Debug.Log($"OnSkillSelected called with index {index}, skill={currentChoices[index]?.skillName}");
-
         // 安全检查：确保索引和技能数据有效
         if (index < 0 || index >= currentChoices.Length || currentChoices[index] == null)
         {
