@@ -28,6 +28,12 @@ public class Enemy : MonoBehaviour
     // 障碍物层掩码
     [SerializeField] LayerMask obstacleLayerMask;
 
+    [Header("Separation")]
+    // 推离检测半径
+    [SerializeField] float separationRadius = 1.2f;
+    // 推离力度
+    [SerializeField] float separationStrength = 0.3f;
+
     [Header("Unit Config")]
     // 单位配置（包含高度等数据）
     public UnitConfig unitConfig;
@@ -192,10 +198,16 @@ public class Enemy : MonoBehaviour
             _steerDirection = Vector3.zero;
         }
 
+        // 添加敌人互相推离逻辑
+        Vector3 separation = GetSeparationVector();
+        Vector3 finalDirection = dirToPlayer + separation;
+        finalDirection.y = 0;
+        finalDirection.Normalize();
+
         // 移动敌人
-        transform.position += dirToPlayer * moveSpeed * Time.deltaTime;
+        transform.position += finalDirection * moveSpeed * Time.deltaTime;
         // 朝向移动方向
-        transform.rotation = Quaternion.LookRotation(dirToPlayer);
+        transform.rotation = Quaternion.LookRotation(finalDirection);
         
         // 锁定 Y 坐标为目标高度（防止移动时高度变化）
         Vector3 pos = transform.position;
@@ -450,6 +462,50 @@ public class Enemy : MonoBehaviour
             PoolManager.Instance.EnemyPool.Return(this);
         else
             gameObject.SetActive(false);
+    }
+
+    /// <summary>
+    /// 获取敌人互相推离的排斥力向量
+    /// </summary>
+    /// <returns>排斥力向量</returns>
+    Vector3 GetSeparationVector()
+    {
+        Vector3 separation = Vector3.zero;
+        
+        // 检测附近的碰撞体
+        Collider[] hitColliders = Physics.OverlapSphere(transform.position, separationRadius);
+        
+        foreach (Collider col in hitColliders)
+        {
+            // 跳过自己
+            if (col.gameObject == gameObject)
+                continue;
+                
+            // 检查是否有 Enemy 组件
+            Enemy otherEnemy = col.GetComponent<Enemy>();
+            if (otherEnemy == null)
+                continue;
+                
+            // 计算远离方向，忽略 Y 轴
+            Vector3 direction = transform.position - otherEnemy.transform.position;
+            direction.y = 0f;
+            
+            // 距离越近推力越大
+            float distance = direction.magnitude;
+            if (distance > 0.01f)
+            {
+                float weight = (separationRadius - distance) / separationRadius;
+                separation += direction.normalized * weight * separationStrength;
+            }
+        }
+        
+        // 限制最大长度，防止推力过大
+        if (separation.sqrMagnitude > separationStrength * separationStrength)
+        {
+            separation = separation.normalized * separationStrength;
+        }
+        
+        return separation;
     }
 
     /// <summary>
