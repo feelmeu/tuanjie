@@ -44,8 +44,6 @@ public class Projectile : MonoBehaviour
     float _burnDuration;
     // 已穿透过的敌人集合（防止同一敌人被多次穿透造成重复伤害）
     HashSet<Enemy> _piercedEnemies;
-    // 已忽略碰撞的敌人碰撞体列表（用于物理层面防止重复碰撞）
-    private List<Collider> _ignoredColliders = new List<Collider>();
 
     /// <summary>
     /// 初始化方法：设置碰撞器属性
@@ -120,8 +118,6 @@ public class Projectile : MonoBehaviour
         _burnDuration = 0f;
         // 初始化已穿透敌人集合
         _piercedEnemies = new HashSet<Enemy>();
-        // 初始化忽略碰撞列表
-        _ignoredColliders = new List<Collider>();
 
         // 获取渲染器组件，设置射弹颜色
         Renderer rend = GetComponent<Renderer>();
@@ -224,11 +220,6 @@ public class Projectile : MonoBehaviour
                         _piercedEnemies.Add(enemy);
                         // 穿透次数减1
                         _pierceCount--;
-                        // 物理层面忽略该敌人碰撞体，防止后续帧再次碰撞
-                        Collider enemyCollider = other;
-                        Collider myCollider = GetComponent<Collider>();
-                        Physics.IgnoreCollision(myCollider, enemyCollider, true);
-                        _ignoredColliders.Add(enemyCollider);
                         // 标记为穿透模式，不回收射弹
                         shouldPierce = true;
 
@@ -338,15 +329,6 @@ public class Projectile : MonoBehaviour
 
         // 标记为未激活
         _active = false;
-
-        // 恢复与所有忽略碰撞的敌人的碰撞
-        Collider myCollider = GetComponent<Collider>();
-        foreach (Collider col in _ignoredColliders)
-        {
-            if (col != null)
-                Physics.IgnoreCollision(myCollider, col, false);
-        }
-        _ignoredColliders.Clear();
 
         // 如果对象池管理器存在，归还到池
         if (PoolManager.Instance != null)
