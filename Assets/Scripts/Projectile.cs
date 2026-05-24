@@ -44,6 +44,8 @@ public class Projectile : MonoBehaviour
     float _burnDuration;
     // 已穿透过的敌人集合（防止同一敌人被多次穿透造成重复伤害）
     HashSet<Enemy> _piercedEnemies;
+    // 已忽略碰撞的敌人碰撞体列表（用于物理层面防止重复碰撞）
+    private List<Collider> _ignoredColliders = new List<Collider>();
 
     /// <summary>
     /// 初始化方法：设置碰撞器属性
@@ -118,6 +120,8 @@ public class Projectile : MonoBehaviour
         _burnDuration = 0f;
         // 初始化已穿透敌人集合
         _piercedEnemies = new HashSet<Enemy>();
+        // 初始化忽略碰撞列表
+        _ignoredColliders = new List<Collider>();
 
         // 获取渲染器组件，设置射弹颜色
         Renderer rend = GetComponent<Renderer>();
@@ -172,6 +176,7 @@ public class Projectile : MonoBehaviour
     /// </summary>
     void OnTriggerEnter(Collider other)
     {
+        Debug.Log("穿透剩余次数: " + _pierceCount);
         // 如果射弹未激活，直接返回
         if (!_active)
             return;
@@ -196,6 +201,13 @@ public class Projectile : MonoBehaviour
             Enemy enemy = other.GetComponent<Enemy>();
             if (enemy != null)
             {
+                // 检查该敌人是否已被穿透过（防止重复碰撞）
+                if (_piercedEnemies != null && _piercedEnemies.Contains(enemy))
+                {
+                    // 该敌人已被穿透，忽略此次碰撞，不造成伤害也不回收
+                    return;
+                }
+
                 // 计算要应用的伤害（确保至少为1）
                 int damageToApply = (_damage > 0) ? _damage : 1;
 
@@ -212,12 +224,20 @@ public class Projectile : MonoBehaviour
                         _piercedEnemies.Add(enemy);
                         // 穿透次数减1
                         _pierceCount--;
+                        // 物理层面忽略该敌人碰撞体，防止后续帧再次碰撞
+                        Collider enemyCollider = other;
+                        Collider myCollider = GetComponent<Collider>();
+                        Physics.IgnoreCollision(myCollider, enemyCollider, true);
+                        _ignoredColliders.Add(enemyCollider);
                         // 标记为穿透模式，不回收射弹
                         shouldPierce = true;
 
                         // 如果有技能数据，应用减速效果
                         if (_skillData != null && _skillData.slowAmount > 0)
                             enemy.ApplySlow(_skillData.slowAmount, _skillData.slowDuration);
+
+                        // 穿透成功，直接返回继续飞行，不执行后续逻辑
+                        return;
                     }
                 }
 
@@ -244,12 +264,7 @@ public class Projectile : MonoBehaviour
                     ChainToNextEnemy(enemy.transform.position);
                 }
 
-                // ========== 穿透判断后决定是否回收 ==========
-                // 如果还有穿透次数，不回收射弹，继续飞行
-                if (_pierceCount > 0)
-                    return;
-
-                // 穿透次数用尽，正常回收射弹
+                // 非穿透模式下，执行完所有逻辑后回收射弹
                 ReturnToPool();
                 return;
             }
@@ -323,6 +338,15 @@ public class Projectile : MonoBehaviour
 
         // 标记为未激活
         _active = false;
+
+        // 恢复与所有忽略碰撞的敌人的碰撞
+        Collider myCollider = GetComponent<Collider>();
+        foreach (Collider col in _ignoredColliders)
+        {
+            if (col != null)
+                Physics.IgnoreCollision(myCollider, col, false);
+        }
+        _ignoredColliders.Clear();
 
         // 如果对象池管理器存在，归还到池
         if (PoolManager.Instance != null)
