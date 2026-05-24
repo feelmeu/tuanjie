@@ -1,89 +1,140 @@
-
+// 引入协程支持的命名空间
 using System.Collections;
+// 引入Unity引擎命名空间
 using UnityEngine;
 
+/// <summary>
+/// 敌人类，负责处理敌人的移动、受伤、减速效果和对象池管理
+/// 包含避障逻辑和朝向玩家的行为
+/// </summary>
 [RequireComponent(typeof(BoxCollider))]
 public class Enemy : MonoBehaviour
 {
     [Header("Movement")]
+    // 敌人移动速度
     [SerializeField] float moveSpeed = 2f;
 
     [Header("Health")]
+    // 最大生命值
     [SerializeField] int maxHealth = 2;
 
     [Header("Hit Feedback")]
+    // 受伤闪烁持续时间
     [SerializeField] float flashDuration = 0.1f;
 
     [Header("Obstacle Avoidance")]
+    // 障碍物检测半径
     [SerializeField] float obstacleCheckRadius = 0.4f;
+    // 障碍物层掩码
     [SerializeField] LayerMask obstacleLayerMask;
 
+    // 玩家变换组件引用
     Transform _player;
+    // 渲染器组件引用
     Renderer _renderer;
+    // 材质实例（用于颜色修改）
     Material _materialInstance;
+    // 原始颜色（用于受伤后恢复颜色）
     Color _originalColor;
+    // 当前生命值
     int _currentHealth;
+    // 敌人是否激活
     bool _isActive;
 
+    // 减速效果计时器
     float _slowTimer;
+    // 减速百分比（0-1）
     float _slowPercent;
+    // 原始速度（用于减速后恢复）
     float _originalSpeed;
+    // 避障转向方向
     Vector3 _steerDirection;
+    // 避障转向计时器
     float _steerTimer;
 
+    // Shader颜色属性ID（用于高效修改材质颜色）
     static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
 
+    /// <summary>
+    /// 初始化方法：获取组件引用并保存初始状态
+    /// </summary>
     void Awake()
     {
+        // 获取渲染器组件
         _renderer = GetComponent<Renderer>();
         if (_renderer != null)
         {
+            // 创建材质实例（避免修改共享材质）
             _materialInstance = _renderer.material;
+            // 保存原始颜色
             _originalColor = GetMaterialColor();
         }
+        // 保存原始速度
         _originalSpeed = moveSpeed;
 
         // 临时测试：让敌人减速50%，持续99秒
         //ApplySlow(0.9f, 99f);
     }
 
+    /// <summary>
+    /// 对象启用时调用：重置状态并查找玩家
+    /// </summary>
     void OnEnable()
     {
+        // 重置生命值为最大值
         _currentHealth = maxHealth;
+        // 标记为激活状态
         _isActive = true;
+        // 恢复原始速度
         moveSpeed = _originalSpeed;
 
+        // 查找玩家对象
         GameObject playerObj = GameObject.FindGameObjectWithTag("Player");
         _player = playerObj != null ? playerObj.transform : null;
     }
 
+    /// <summary>
+    /// 每帧更新：处理移动、减速和避障逻辑
+    /// </summary>
     void Update()
     {
+        // 如果未激活或找不到玩家，直接返回
         if (!_isActive || _player == null)
             return;
 
+        // 处理减速效果
         if (_slowTimer > 0)
         {
+            // 减速计时器倒计时
             _slowTimer -= Time.deltaTime;
+            // 应用减速
             moveSpeed = _originalSpeed * (1f - _slowPercent);
         }
         else
         {
+            // 减速结束，恢复原始速度
             moveSpeed = _originalSpeed;
         }
 
+        // 计算朝向玩家的方向
         Vector3 dirToPlayer = (_player.position - transform.position);
+        // 忽略Y轴（保持在地面平面）
         dirToPlayer.y = 0f;
 
+        // 如果距离过近，不移动
         if (dirToPlayer.sqrMagnitude < 0.001f)
             return;
 
+        // 归一化方向向量
         dirToPlayer.Normalize();
 
+        // 障碍物检测：检测当前位置周围是否有障碍物
         if (Physics.CheckSphere(transform.position + Vector3.up * 0.5f, obstacleCheckRadius, obstacleLayerMask))
         {
+            // 如果需要重新选择避障方向
             if (_steerTimer <= 0f)
             {
+                // 计算左右方向
                 Vector3 leftDir = -transform.right;
                 Vector3 rightDir = transform.right;
                 leftDir.y = 0f;
@@ -91,9 +142,11 @@ public class Enemy : MonoBehaviour
                 leftDir.Normalize();
                 rightDir.Normalize();
 
+                // 检测左右两侧是否有障碍物
                 bool leftBlocked = Physics.CheckSphere(transform.position + leftDir * obstacleCheckRadius * 1.5f + Vector3.up * 0.5f, obstacleCheckRadius, obstacleLayerMask);
                 bool rightBlocked = Physics.CheckSphere(transform.position + rightDir * obstacleCheckRadius * 1.5f + Vector3.up * 0.5f, obstacleCheckRadius, obstacleLayerMask);
 
+                // 根据障碍物情况选择转向方向
                 if (!leftBlocked && !rightBlocked)
                     _steerDirection = (Random.value < 0.5f ? leftDir : rightDir);
                 else if (!leftBlocked)
@@ -103,13 +156,16 @@ public class Enemy : MonoBehaviour
                 else
                     _steerDirection = -dirToPlayer;
 
+                // 设置转向持续时间
                 _steerTimer = 0.3f;
             }
             else
             {
+                // 转向计时器倒计时
                 _steerTimer -= Time.deltaTime;
             }
 
+            // 混合避障方向和朝向玩家方向
             dirToPlayer = (_steerDirection * 0.7f + dirToPlayer * 0.3f);
             dirToPlayer.y = 0f;
             if (dirToPlayer.sqrMagnitude < 0.0001f)
@@ -118,14 +174,20 @@ public class Enemy : MonoBehaviour
         }
         else
         {
+            // 没有障碍物，重置转向状态
             _steerTimer = 0f;
             _steerDirection = Vector3.zero;
         }
 
+        // 移动敌人
         transform.position += dirToPlayer * moveSpeed * Time.deltaTime;
+        // 朝向移动方向
         transform.rotation = Quaternion.LookRotation(dirToPlayer);
     }
 
+    /// <summary>
+    /// 障碍物规避方法（备用实现，当前未使用）
+    /// </summary>
     void SteerAroundObstacles(ref Vector3 directionToPlayer)
     {
         directionToPlayer.y = 0f;
@@ -134,9 +196,11 @@ public class Enemy : MonoBehaviour
 
         Vector3 checkCenter = transform.position + Vector3.up * 0.5f;
 
+        // 如果没有障碍物，直接返回
         if (!Physics.CheckSphere(checkCenter, obstacleCheckRadius, obstacleLayerMask))
             return;
 
+        // 计算左右方向
         Vector3 leftDir = -transform.right;
         Vector3 rightDir = transform.right;
         leftDir.y = 0f;
@@ -144,10 +208,12 @@ public class Enemy : MonoBehaviour
         leftDir.Normalize();
         rightDir.Normalize();
 
+        // 计算检测位置
         float sideCheckDistance = obstacleCheckRadius * 1.5f;
         Vector3 leftCheckCenter = checkCenter + leftDir * sideCheckDistance;
         Vector3 rightCheckCenter = checkCenter + rightDir * sideCheckDistance;
 
+        // 检测左右两侧的障碍物
         Collider[] leftHits = Physics.OverlapSphere(leftCheckCenter, obstacleCheckRadius, obstacleLayerMask);
         Collider[] rightHits = Physics.OverlapSphere(rightCheckCenter, obstacleCheckRadius, obstacleLayerMask);
 
@@ -156,6 +222,7 @@ public class Enemy : MonoBehaviour
 
         Vector3 chosenSide = Vector3.zero;
 
+        // 根据障碍物情况选择方向
         if (leftClear && !rightClear)
         {
             chosenSide = leftDir;
@@ -183,6 +250,7 @@ public class Enemy : MonoBehaviour
         if (chosenSide == Vector3.zero)
             return;
 
+        // 混合避障方向和原始方向
         Vector3 adjusted = chosenSide + directionToPlayer * 0.5f;
         adjusted.y = 0f;
         if (adjusted.sqrMagnitude < 0.0001f)
@@ -191,42 +259,69 @@ public class Enemy : MonoBehaviour
         directionToPlayer = adjusted.normalized;
     }
 
+    /// <summary>
+    /// 应用减速效果
+    /// </summary>
+    /// <param name="percent">减速百分比（0-1）</param>
+    /// <param name="duration">减速持续时间</param>
     public void ApplySlow(float percent, float duration)
     {
         _slowPercent = percent;
         _slowTimer = duration;
     }
 
+    /// <summary>
+    /// 受到伤害
+    /// </summary>
+    /// <param name="amount">伤害值</param>
     public void TakeDamage(int amount)
     {
+        // 如果未激活，不处理伤害
         if (!_isActive)
             return;
 
+        // 减少生命值
         _currentHealth -= amount;
+        // 播放受伤闪烁效果
         StartCoroutine(FlashWhite());
 
+        // 如果生命值小于等于0，返回对象池
         if (_currentHealth <= 0)
             ReturnToPool();
     }
 
+    /// <summary>
+    /// 受伤闪烁协程：闪烁白色后恢复原色
+    /// </summary>
     IEnumerator FlashWhite()
     {
+        // 设置为白色
         SetMaterialColor(Color.white);
+        // 等待闪烁持续时间
         yield return new WaitForSeconds(flashDuration);
+        // 恢复原始颜色
         SetMaterialColor(_originalColor);
     }
 
+    /// <summary>
+    /// 获取材质颜色（支持Standard和URP着色器）
+    /// </summary>
     Color GetMaterialColor()
     {
         if (_materialInstance == null)
             return Color.red;
 
+        // 优先使用_BaseColor属性（URP着色器）
         if (_materialInstance.HasProperty(BaseColorId))
             return _materialInstance.GetColor(BaseColorId);
 
+        // 备用：使用color属性（Standard着色器）
         return _materialInstance.color;
     }
 
+    /// <summary>
+    /// 设置材质颜色
+    /// </summary>
     void SetMaterialColor(Color color)
     {
         if (_materialInstance == null)
@@ -238,30 +333,44 @@ public class Enemy : MonoBehaviour
             _materialInstance.color = color;
     }
 
+    /// <summary>
+    /// 返回对象池：清理状态并生成经验球
+    /// </summary>
     void ReturnToPool()
     {
+        // 标记为未激活
         _isActive = false;
+        // 重置减速状态
         _slowTimer = 0f;
         _slowPercent = 0f;
+        // 停止所有协程
         StopAllCoroutines();
+        // 恢复原始颜色
         SetMaterialColor(_originalColor);
 
+        // 如果对象池管理器存在，生成经验球
         if (PoolManager.Instance != null)
         {
             ExperienceOrb orb = PoolManager.Instance.ExperienceOrbPool.Get();
             if (orb != null)
             {
+                // 设置经验球位置为敌人位置
                 orb.transform.position = transform.position;
+                // 激活经验球
                 orb.gameObject.SetActive(true);
             }
         }
 
+        // 返回敌人对象池
         if (PoolManager.Instance != null)
             PoolManager.Instance.EnemyPool.Return(this);
         else
             gameObject.SetActive(false);
     }
 
+    /// <summary>
+    /// 对象被禁用时调用：确保状态正确重置
+    /// </summary>
     void OnDisable()
     {
         _isActive = false;
