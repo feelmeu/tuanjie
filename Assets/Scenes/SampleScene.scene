@@ -2299,6 +2299,8 @@ MonoBehaviour:
   obstacleLayerMask:
     serializedVersion: 2
     m_Bits: 128
+  separationStrength: 3
+  separationRadiusMultiplier: 3
   unitConfig: {fileID: 11400000, guid: a91cac8a539fe794497b9a94471f32bf, type: 2}
 --- !u!23 &809184257
 MeshRenderer:

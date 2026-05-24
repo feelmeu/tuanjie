@@ -30,9 +30,11 @@ public class Enemy : MonoBehaviour
 
     [Header("Separation")]
     // 推离检测半径
-    [SerializeField] float separationRadius = 1.2f;
+    float separationRadius = 1.2f;
     // 推离力度
     [SerializeField] float separationStrength = 0.3f;
+    // 基于模型半径的倍率
+    [SerializeField] float separationRadiusMultiplier = 2.5f;
 
     [Header("Unit Config")]
     // 单位配置（包含高度等数据）
@@ -110,6 +112,16 @@ public class Enemy : MonoBehaviour
         
         // 初始化目标高度（从配置读取或使用默认值）
         _targetHeight = (unitConfig != null) ? unitConfig.colliderCenterY : 0.5f;
+        
+        // 基于模型半径自动设置分离半径
+        if (unitConfig != null)
+        {
+            separationRadius = unitConfig.modelRadius * separationRadiusMultiplier;
+        }
+        else
+        {
+            separationRadius = 1.2f;
+        }
     }
 
     /// <summary>
